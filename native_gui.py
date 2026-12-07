@@ -16,6 +16,10 @@ from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 from typing import Any, Optional
 
+# Never leave a __pycache__ in the tool folder: a clone that opened the window
+# must still pass `Check.sh --assembly`.
+sys.dont_write_bytecode = True
+
 APP_NAME = "hulk2008 Recompiler"
 TITLE_ID = "534507F1"
 

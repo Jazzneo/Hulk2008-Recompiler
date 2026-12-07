@@ -1,9 +1,13 @@
 # Provenance
 
-`hulk2008 Recompiler` is a private, local-use build tool for the owner's own
-copy of The Incredible Hulk (2008). It contains **no game data, no ISO and no
-saves**; the user supplies the disc. Do not redistribute the extracted game
-data or the built game.
+`hulk2008 Recompiler` is a local build tool for the owner's own copy of The
+Incredible Hulk (2008). It is published to be cloned and run, but it is not a
+game and grants no rights to one: it contains **no game data, no ISO and no
+saves**, and the user supplies the disc. Do not redistribute the extracted
+game data or the built game.
+
+The folder is the assembled package; the small builder that produces it is not
+part of it.
 
 ## Game revision
 

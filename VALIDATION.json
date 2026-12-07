@@ -11,15 +11,27 @@
     "chosen_folder": "passed: authoritative (a deliberately wrong-name 'Other Name.iso' in the chosen folder beat the exact-name ISO in iso/); an empty chosen folder and a missing saved folder fell back to iso/ with iso_source='iso'; after an ISO was added to the empty chosen folder while the window was open, Recompile selected it over the iso/ fallback (Stale Picker ISO/Other Name.iso); non-arbitrary explicit paths cannot override the chosen folder, arbitrary paths stay headless-only; the final build log's disc line is 'Final Picker ISO/Incredible Hulk, The (USA) (En,Fr).iso'",
     "checked_utc": "2026-12-07T16:14:11+00:00"
   },
+  "run": {
+    "performed_utc": "2026-12-07T16:03:24+00:00",
+    "where": "a copy of this assembled folder; the disc stayed in a separate folder outside the tool and was chosen in the native window",
+    "recompile": "passed: 6m 43s; 142 prepared files, 175 generated C++ sources, 17 runtime modules",
+    "binary": {
+      "bytes": 111110240,
+      "sha256": "524f3599f91110e3b42150eea82757afebaaaecbf99835c6fbc317dcd362d7e8"
+    },
+    "play": "passed: the game opened its title screen at 1280x720",
+    "evidence": "logs/recompiler-test/final-BUILD.json, final-recompile.log, final-chosen.png, final-ready.png and final-game.png, kept by the developer outside this folder"
+  },
   "deck": {
     "performed": false,
     "note": "This is the PC-side recompiler; no Steam Deck was attached."
   },
   "not_verified": [
-    "a full Recompile from a freshly assembled folder",
-    "launch of the freshly built binary",
-    "saves and save/load",
+    "a Recompile on another PC (only this PC's host was used)",
+    "saves and save-load",
     "Steam Deck",
-    "audio listening"
+    "audio listening",
+    "controller input and fullscreen/scaling",
+    "gameplay beyond the title screen"
   ]
 }

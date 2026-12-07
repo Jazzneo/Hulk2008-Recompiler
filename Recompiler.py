@@ -40,6 +40,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable, Optional
 
+# Never leave a __pycache__ in the tool folder: a clone that ran --check or
+# --headless must still pass `Check.sh --assembly`.
+sys.dont_write_bytecode = True
+
 from xdvdfs import ExtractionCancelled, XdvdfsError, XdvdfsVolume
 
 APP_NAME = "hulk2008 Recompiler"
