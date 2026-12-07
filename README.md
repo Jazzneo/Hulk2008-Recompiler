@@ -196,5 +196,11 @@ included and must not be redistributed. ReXGlue 0.13.0 and its licenses are in
 versions and the pinned input. `VALIDATION.json` keeps what was tested on the
 build PC separate from what was not.
 
+The scripts and the window are a personal build tool for your own disc; this
+repository grants no rights to the game. The bundled ReXGlue binaries are
+GPL-2.0-or-later, their notices travel in `sdk/` and `licenses/sdk/`, and
+their corresponding source is the public
+<https://github.com/rexglue/rexglue-sdk> repository at the 0.13.0 release tag.
+
 A successful compile is not proof of gameplay, and a PC run is not a Steam
 Deck result. The actual Deck was not available for this folder.
