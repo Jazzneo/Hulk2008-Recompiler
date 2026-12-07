@@ -190,11 +190,12 @@ updating if a save matters.
 ## Steam Deck
 
 The game works on a Steam Deck: the owner reports it launching and playing on
-SteamOS. The Deck runs a *built* game, not this builder — the binary, its
-private runtime, the audio shim and the extracted game data, arranged as the
-project's movable `SteamDeck-Hulk/` package. That package is not published
-here because it carries the game's own data; build on a Linux PC with this
-folder and copy the result to the Deck.
+SteamOS. The Deck runs a *built* game, not this builder — the binary, a private
+runtime (this build needs GLIBC 2.43 and a modern libstdc++, so the package
+carries glibc 2.44 and GCC 16 with it), the audio shim and the extracted game
+data, arranged as the project's movable `SteamDeck-Hulk/` package. That package
+is not published here because it carries the game's own data; this folder is
+the PC-side tool that produces the binary it runs.
 
 Verified on the Deck so far, by the owner: it starts and plays. Not measured
 there: frame rate, thermals and battery, suspend/resume, audio through SteamOS
