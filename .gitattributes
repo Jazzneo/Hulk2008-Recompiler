@@ -1,0 +1,10 @@
+# Scripts are run on Linux; keep their line endings exactly as committed.
+*.sh   text eol=lf
+*.py   text eol=lf
+*.cpp  text eol=lf
+*.h    text eol=lf
+
+# Prebuilt SDK libraries: binary, never diffed or converted.
+*.so   binary
+*.a    binary
+*.iso  binary

@@ -1,0 +1,200 @@
+# hulk2008 Recompiler
+
+A self-contained recompiler for **The Incredible Hulk (2008)** on Xbox 360.
+Put `Incredible Hulk, The (USA) (En,Fr).iso` in `iso/`, leave it next to the
+folder, or press **Choose folder…** and pick the folder on this PC that holds
+it. Open the window, press **Recompile**, then **Play**. The folder ships **no
+game data and no saves**: the disc is the input, and everything extracted or
+built stays under `work/`.
+The GUI is a native window: it opens no browser, no web server and no port.
+
+This is the PC-side build tool. The separate `SteamDeck-Hulk/` folder is the
+movable SteamOS package and is not part of this one; this Recompiler has not
+been run on a Steam Deck.
+
+## Get it
+
+```bash
+git clone https://github.com/Jazzneo/Hulk2008-Recompiler.git
+cd Hulk2008-Recompiler
+./Recompiler.sh
+```
+
+The repository is the tool itself, ready to run: about 400 MB, because the
+ReXGlue 0.13.0 SDK (402 MB of prebuilt libraries) and the GCC 13 headers
+travel with it, so nothing is downloaded on a build. Clone it with that much
+room. The folder the clone lands in is `Hulk2008-Recompiler`; that name is
+fine, as are `hulk2008 Recompiler` and any other, because every script finds
+its own files relative to itself. The repository holds **no game data, no ISO
+and no saves** — you supply the disc.
+
+## Quick start
+
+1. Put the disc in `iso/`:
+
+   ```bash
+   cp "/path/to/Incredible Hulk, The (USA) (En,Fr).iso" iso/
+   ```
+
+   It is also found automatically when it sits next to this folder (the
+   project layout), so on this PC it can stay where it is. You do **not**
+   have to copy it: start the window and press **Choose folder…**, then pick
+   the folder that contains the ISO. That folder is remembered in
+   `work/settings.json`; the ISO stays read-only where it is. If that folder
+   has no ISO, the card says it is falling back to the defaults. To go back
+   to the defaults, choose this tool's own `iso/` folder.
+
+2. Start the GUI:
+
+   ```bash
+   cd "/path/to/hulk2008 Recompiler"
+   ./Recompiler.sh
+   ```
+
+   If a copy lost its execute bit, use `bash Recompiler.sh`. A native window
+   opens; there is no browser, no URL and no server.
+
+3. Press **Recompile game**. The first run takes roughly 8–10 minutes: it
+   reads the disc, verifies `Default.xex`, prepares the English data, generates
+   the C++ with ReXGlue, and compiles the native binary. Press **Play** when it
+   finishes.
+
+The window talks to the local pipeline in-process; it opens no socket and
+needs no network. Closing the window stops the GUI (it asks before cancelling
+a running build); a game that was already launched keeps running. If the
+window cannot open because this Python has no tkinter, install `python3-tk`
+(or use a Python that has it); `./Recompiler.sh --headless` still builds.
+
+## What the buttons do
+
+- **Choose folder…** opens the native folder picker. Pick the folder on this
+  PC that holds `Incredible Hulk, The (USA) (En,Fr).iso`; it is scanned for
+  `*.iso` and remembered in `work/settings.json`. If no ISO is in it, the
+  window says so.
+- **Rescan** re-reads the chosen folder first. If it has an ISO, that disc
+  wins; otherwise it falls back to `iso/`, then to the exact disc next to this
+  folder. The pinned `Default.xex` hash is what decides whether a disc is
+  accepted.
+- **Recompile game** runs the pipeline. A wrong disc is refused after
+  extraction with the expected and actual hashes; the temporary extraction is
+  removed. Cancelling stops the current step and leaves the previous build and
+  game data intact.
+- **Launch game** starts `Play.sh` with the same flags as the working host
+  build: `work/game` as the title root, `work/user` for saves/cache/logs, the
+  memory workaround, the keyboard-pad fallback and the stereo fold. The audio
+  pacing shim is loaded by the launcher.
+
+## Where everything goes
+
+```
+iso/                     optional place for your disc (not copied)
+work/settings.json       the folder you chose in the window
+work/game/               115 extracted disc files + 27 UKENGLISH links (about 4.1 GiB)
+work/build/              ReXGlue generated sources/build tree and the native binary
+work/user/               saves, logs and shader cache
+work/logs/recompile.log  full build log
+work/logs/launch.log     the game's own log
+project/                 the small ReXGlue project (manifest, hooks, CMakeLists)
+sdk/                     ReXGlue 0.13.0 SDK
+toolchain/gcc13/         GCC 13 headers required by the SDK's ABI
+lib/                     launch flags, audio shim source and built shim
+```
+
+The ISO is never modified. Extraction writes the game partition of the disc
+directly; the 27 `data/xenon/UKENGLISH` entries are hard links to the shared
+files, so they take no extra space on a normal Linux filesystem. Deleting
+`work/game` only means the next Recompile extracts it again. Deleting
+`work/user` deletes saves.
+
+## Requirements
+
+- x86-64 Linux with a graphical session (X11 or Wayland).
+- Python 3.9 or newer with tkinter for the window (the `python3-tk` package on
+  Debian/SteamOS). `--headless` needs no tkinter. The standard library is the
+  only Python dependency; nothing is installed by this folder.
+- Clang and Clang++ (the SDK is built with Clang; 20 or newer is a safe
+  baseline), CMake 3.25 or newer, and Ninja.
+- Vulkan, X11 or Wayland client libraries, and PipeWire/PulseAudio/ALSA for
+  the game. `Check.sh` reports what is missing.
+- About 8 GB free for the extraction, generated sources and build. The 7.3 GiB
+  ISO is not copied.
+- The bundled GCC 13 headers are used with `-nostdinc++`; a system GCC 13 is
+  not required. Do not replace them with newer headers: the prebuilt SDK was
+  compiled against GCC 13's `libstdc++`.
+
+This tool builds and runs a **native Linux** binary. It is not a Windows or
+macOS recompiler. The GUI uses Tk, which ships with most Linux Pythons.
+
+## Command line
+
+The same pipeline is available without the window:
+
+```bash
+python3 Recompiler.py --headless
+python3 Recompiler.py --headless --iso "/path/to/the.iso"
+python3 Recompiler.py --check          # print status JSON and exit
+```
+
+`Recompiler.sh` picks a Python that has tkinter for the window and falls back
+to the normal `python3` for `--headless`/`--check`.
+
+## Check and update
+
+```bash
+bash Check.sh              # files, tools, SDK, GUI, host libraries
+bash Check.sh --assembly   # also prove no ISO/game data/saves are bundled
+```
+
+A refresh of the tool files keeps `iso/` and `work/`; never delete those to
+update. `work/build` and `project/generated` are rebuilt from scratch each
+Recompile, so moving the whole folder is safe. If a move leaves stale files,
+the next Recompile removes them automatically.
+
+## Playing
+
+The game renders at 1280×720; the measured virtual-display window was
+1280×720, and the presenter scales that output rather than stretching it if
+the desktop gives the window a different size. The known-good input path is
+the keyboard-pad fallback: Return is START. WASD and the mouse also reach the
+menus. A controller is handled by SDL; it was not exercised on this port.
+
+Audio uses the 187.5 Hz callback-pacing shim in `lib/` and the stereo fold. If
+the mix is quiet, raise the **hulk** stream in the desktop mixer; the launcher
+does not force a gain. If it sounds robotic, check `work/logs/launch.log` and
+the build log, and confirm `lib/libaudio_callback_pacing.so` was rebuilt (the
+Recompile finishes by rebuilding it).
+
+Saves, cache and the launch log are under `work/user/`. Save/relaunch/load has
+not been fully verified for this port; keep a copy of `work/user` before
+updating if a save matters.
+
+## If something fails
+
+1. `bash Check.sh` — it names the missing file, tool, SDK piece or host
+   library.
+2. Read `work/logs/recompile.log` (the GUI shows the tail) or
+   `work/logs/launch.log`.
+3. **Wrong disc:** the error prints the expected `Default.xex` size and
+   SHA-256. Only `Incredible Hulk, The (USA) (En,Fr)` (title `534507F1`, media
+   `347A80F6`) is supported.
+4. **No tools:** install Clang, CMake and Ninja. A desktop launch may not
+   inherit a Homebrew shell; `Recompiler.sh` adds
+   `/home/linuxbrew/.linuxbrew/bin` when it exists.
+5. **No space:** free a few GB. The ISO itself does not need to be copied.
+6. **No display or no tkinter:** `--headless` builds without a window, but
+   playing needs `DISPLAY` or `WAYLAND_DISPLAY`; install `python3-tk` for the
+   window.
+7. **A path with spaces:** the folder name has one. The launcher uses a
+   space-free link for `LD_PRELOAD` and for the GCC 13 include paths; this is
+   deliberate, not a workaround to remove.
+
+## Provenance and limits
+
+The game, its ISO and the extracted data are the owner's; they are not
+included and must not be redistributed. ReXGlue 0.13.0 and its licenses are in
+`sdk/`; see `PROVENANCE.md`. `BUILD-INFO.json` records the assembled tool
+versions and the pinned input. `VALIDATION.json` keeps what was tested on the
+build PC separate from what was not.
+
+A successful compile is not proof of gameplay, and a PC run is not a Steam
+Deck result. The actual Deck was not available for this folder.

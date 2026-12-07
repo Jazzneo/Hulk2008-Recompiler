@@ -1,0 +1,25 @@
+{
+  "assembled_utc": "2026-12-07T16:13:09+00:00",
+  "package": "hulk2008 Recompiler",
+  "pc": {
+    "check": "passed (builder, --assembly)",
+    "iso_extraction": "not run by builder",
+    "pipeline": "not run by builder",
+    "launch": "not run by builder",
+    "audio": "not heard by builder",
+    "gui": "passed: native Tk 9.0 window 1100x700; Choose folder opened the Tk directory chooser, selected 'Final Picker ISO' outside the tool, and the card showed the ISO plus the chosen folder; work/settings.json persisted it; the final full Recompile and Play used that chosen ISO; Recompile always scans fresh (the window keeps no cached ISO path); no listening TCP socket",
+    "chosen_folder": "passed: authoritative (a deliberately wrong-name 'Other Name.iso' in the chosen folder beat the exact-name ISO in iso/); an empty chosen folder and a missing saved folder fell back to iso/ with iso_source='iso'; after an ISO was added to the empty chosen folder while the window was open, Recompile selected it over the iso/ fallback (Stale Picker ISO/Other Name.iso); non-arbitrary explicit paths cannot override the chosen folder, arbitrary paths stay headless-only; the final build log's disc line is 'Final Picker ISO/Incredible Hulk, The (USA) (En,Fr).iso'",
+    "checked_utc": "2026-12-07T16:14:11+00:00"
+  },
+  "deck": {
+    "performed": false,
+    "note": "This is the PC-side recompiler; no Steam Deck was attached."
+  },
+  "not_verified": [
+    "a full Recompile from a freshly assembled folder",
+    "launch of the freshly built binary",
+    "saves and save/load",
+    "Steam Deck",
+    "audio listening"
+  ]
+}

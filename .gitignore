@@ -1,0 +1,12 @@
+# Runtime output — recreated locally, never committed
+work/
+__pycache__/
+*.pyc
+
+# The disc is the user's; it is never part of the tool
+*.iso
+iso/*.iso
+
+# Editor/OS noise
+.DS_Store
+*.swp

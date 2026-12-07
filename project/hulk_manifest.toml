@@ -1,0 +1,13 @@
+# ReXGlue manifest for the Recompiler. Paths are relative to project/.
+# The GUI extracts the disc to work/game before running codegen.
+
+[project]
+name = "hulk"
+sdk_version = "0.13.0"
+game_root = "../work/game"
+hook_sources = ["src"]
+
+[entrypoint]
+file_path = "../work/game/default.xex"
+out_directory_path = "generated/default"
+includes = []

@@ -1,0 +1,62 @@
+{
+  "package": "hulk2008 Recompiler",
+  "assembled_utc": "2026-12-07T16:13:09+00:00",
+  "purpose": "extract the supported disc, run ReXGlue codegen, build and play a native Linux binary",
+  "sdk": {
+    "name": "ReXGlue",
+    "version": "0.13.0",
+    "platform": "linux-amd64",
+    "archive_sha256": "271f501ff54b751f3cc70e2f018187b114eeb1efcc71823f2b3c30163f0810d3",
+    "files": 868,
+    "bytes": 419711844
+  },
+  "toolchain": {
+    "cxx": "clang++ with -nostdinc++",
+    "headers": "GCC 13 (libstdc++ headers bundled under toolchain/gcc13)",
+    "header_files": 814,
+    "header_bytes": 12594814
+  },
+  "gui": {
+    "toolkit": "Tk",
+    "browser": false,
+    "network": false,
+    "entrypoint": "native_gui.py",
+    "note": "native window; Recompiler.sh chooses a Python with tkinter"
+  },
+  "title": {
+    "name": "The Incredible Hulk (USA) (En,Fr)",
+    "title_id": "534507F1",
+    "media_id": "347A80F6",
+    "iso_name": "Incredible Hulk, The (USA) (En,Fr).iso",
+    "iso_bytes": 7835492352,
+    "default_xex_bytes": 17055744,
+    "default_xex_sha256": "0d99a3df3d4947d2af0c85971e9ffe894fc4aa96d115c41c8b3226f139a8d5ad"
+  },
+  "prepared_game": {
+    "disc_files": 115,
+    "disc_bytes": 4325401056,
+    "files": 142,
+    "logical_bytes": 6913703776,
+    "note": "created locally under work/game; not part of the assembled folder"
+  },
+  "contents": {
+    "bundled_iso": false,
+    "bundled_game_data": false,
+    "bundled_saves": false,
+    "bundled_generated_code": false,
+    "bundled_build_output": false
+  },
+  "runtime_created": [
+    "work/game",
+    "work/build",
+    "work/user",
+    "work/logs"
+  ],
+  "host_requirements": [
+    "x86-64 Linux",
+    "Python 3.9+ (tkinter/python3-tk for the window; --headless needs no tkinter)",
+    "Clang/Clang++, CMake 3.25+, Ninja",
+    "Vulkan, X11 or Wayland, PipeWire/PulseAudio/ALSA",
+    "about 8 GB free"
+  ]
+}
