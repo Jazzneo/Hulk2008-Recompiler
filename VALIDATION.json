@@ -23,15 +23,16 @@
     "evidence": "logs/recompiler-test/final-BUILD.json, final-recompile.log, final-chosen.png, final-ready.png and final-game.png, kept by the developer outside this folder"
   },
   "deck": {
-    "performed": false,
-    "note": "This is the PC-side recompiler; no Steam Deck was attached."
+    "measured_here": false,
+    "owner_report": "2026-12-07: the owner reports the game working on their Steam Deck (SteamOS); it starts and plays.",
+    "note": "The Deck runs the project's movable SteamOS package built from this folder, not the builder itself; the package is not published because it carries the game data. Frame rate, thermals and battery, suspend/resume, audio through SteamOS PipeWire, Steam Input mapping, gamescope scaling at 1280x800 and save/load were not measured."
   },
   "not_verified": [
     "a Recompile on another PC (only this PC's host was used)",
     "saves and save-load",
-    "Steam Deck",
+    "Steam Deck details: frame rate, thermals and battery, suspend/resume, audio through SteamOS PipeWire, Steam Input mapping, gamescope scaling at 1280x800",
     "audio listening",
-    "controller input and fullscreen/scaling",
-    "gameplay beyond the title screen"
+    "controller input and fullscreen/scaling on this PC",
+    "gameplay beyond the title screen on this PC"
   ]
 }

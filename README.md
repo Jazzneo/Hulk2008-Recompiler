@@ -8,9 +8,9 @@ game data and no saves**: the disc is the input, and everything extracted or
 built stays under `work/`.
 The GUI is a native window: it opens no browser, no web server and no port.
 
-This is the PC-side build tool. The separate `SteamDeck-Hulk/` folder is the
-movable SteamOS package and is not part of this one; this Recompiler has not
-been run on a Steam Deck.
+This is the PC-side build tool. The game also runs on a Steam Deck, through a
+movable SteamOS package built from this folder (see **Steam Deck**); that
+package is not part of this repository.
 
 ## Get it
 
@@ -151,6 +151,24 @@ update. `work/build` and `project/generated` are rebuilt from scratch each
 Recompile, so moving the whole folder is safe. If a move leaves stale files,
 the next Recompile removes them automatically.
 
+### Updating this copy
+
+This package was assembled on 2026-12-07 with ReXGlue 0.13.0; `BUILD-INFO.json`
+records the versions and the pinned disc. From a clone:
+
+```bash
+cd Hulk2008-Recompiler
+git pull
+./Recompiler.sh        # then press Recompile
+```
+
+`git pull` rewrites only the tracked tool files: `iso/`, `work/` and the saves
+in `work/user/` are untracked and stay as they are. Press **Recompile** after
+an update, because `work/build` and `project/generated` are rebuilt from
+scratch and the updated sources have to be compiled (6–7 minutes on the build
+PC). A copy without git updates the same way: replace the tool files and keep
+`iso/` and `work/`. `git log --oneline` lists what changed.
+
 ## Playing
 
 The game renders at 1280×720; the measured virtual-display window was
@@ -168,6 +186,21 @@ Recompile finishes by rebuilding it).
 Saves, cache and the launch log are under `work/user/`. Save/relaunch/load has
 not been fully verified for this port; keep a copy of `work/user` before
 updating if a save matters.
+
+## Steam Deck
+
+The game works on a Steam Deck: the owner reports it launching and playing on
+SteamOS. The Deck runs a *built* game, not this builder — the binary, its
+private runtime, the audio shim and the extracted game data, arranged as the
+project's movable `SteamDeck-Hulk/` package. That package is not published
+here because it carries the game's own data; build on a Linux PC with this
+folder and copy the result to the Deck.
+
+Verified on the Deck so far, by the owner: it starts and plays. Not measured
+there: frame rate, thermals and battery, suspend/resume, audio through SteamOS
+PipeWire, Steam Input mapping, the exact gamescope scaling on 1280×800, and
+save/load. The keyboard-pad fallback (Return is START) and SDL controllers
+described under **Playing** are the input paths on the Deck too.
 
 ## If something fails
 
@@ -203,5 +236,6 @@ GPL-2.0-or-later, their notices travel in `sdk/` and `licenses/sdk/`, and
 their corresponding source is the public
 <https://github.com/rexglue/rexglue-sdk> repository at the 0.13.0 release tag.
 
-A successful compile is not proof of gameplay, and a PC run is not a Steam
-Deck result. The actual Deck was not available for this folder.
+A successful compile is not proof of gameplay. The PC results above are
+measured on this machine; the Deck result is the owner's report, and the items
+listed under **Steam Deck** as not measured were not measured.
