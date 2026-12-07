@@ -70,5 +70,6 @@ anything the game or the SDK itself does, which this tool does not add.
 
 - `BUILD-INFO.json` — assembled tool files, SDK version, archive hash, pinned
   input and explicit `bundled_game_data: false` fields.
-- `VALIDATION.json` — what the test run measured on the PC, and the explicit
-  not-tested list (Steam Deck, audio listening, saves).
+- `VALIDATION.json` — what the test run measured on the PC, the clone build of
+  the published repository, and the explicit not-tested list (audio listening,
+  saves, the Deck details named under `deck`).

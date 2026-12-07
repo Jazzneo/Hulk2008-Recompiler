@@ -9,8 +9,8 @@ built stays under `work/`.
 The GUI is a native window: it opens no browser, no web server and no port.
 
 This is the PC-side build tool. The game also runs on a Steam Deck, through a
-movable SteamOS package built from this folder (see **Steam Deck**); that
-package is not part of this repository.
+movable SteamOS package made from what this folder builds (see **Steam
+Deck**); that package is not part of this repository.
 
 ## Get it
 
@@ -165,7 +165,7 @@ git pull
 `git pull` rewrites only the tracked tool files: `iso/`, `work/` and the saves
 in `work/user/` are untracked and stay as they are. Press **Recompile** after
 an update, because `work/build` and `project/generated` are rebuilt from
-scratch and the updated sources have to be compiled (6–7 minutes on the build
+scratch and the updated sources have to be compiled (6–8 minutes on the build
 PC). A copy without git updates the same way: replace the tool files and keep
 `iso/` and `work/`. `git log --oneline` lists what changed.
 
@@ -189,19 +189,27 @@ updating if a save matters.
 
 ## Steam Deck
 
-The game works on a Steam Deck: the owner reports it launching and playing on
-SteamOS. The Deck runs a *built* game, not this builder — the binary, a private
-runtime (this build needs GLIBC 2.43 and a modern libstdc++, so the package
-carries glibc 2.44 and GCC 16 with it), the audio shim and the extracted game
-data, arranged as the project's movable `SteamDeck-Hulk/` package. That package
-is not published here because it carries the game's own data; this folder is
-the PC-side tool that produces the binary it runs.
+The game works on a Steam Deck: the owner reports it running on SteamOS. The
+Deck plays a *built* game, not this builder, and that build is the one this
+repository produces — a fresh clone here compiled 111,110,240 bytes of binary
+with SHA-256
+`524f3599f91110e3b42150eea82757afebaaaecbf99835c6fbc317dcd362d7e8`,
+byte-identical to the binary the Deck package ships.
 
-Verified on the Deck so far, by the owner: it starts and plays. Not measured
-there: frame rate, thermals and battery, suspend/resume, audio through SteamOS
-PipeWire, Steam Input mapping, the exact gamescope scaling on 1280×800, and
-save/load. The keyboard-pad fallback (Return is START) and SDL controllers
-described under **Playing** are the input paths on the Deck too.
+What the Deck package adds to that binary:
+
+- a private glibc 2.44 and GCC 16 runtime, because the build needs GLIBC 2.43
+  and a modern libstdc++ that SteamOS does not ship;
+- the audio pacing shim, exported by its `Launch.sh`;
+- the extracted game data, and a writable `user/` for saves and shader cache.
+
+It is not published with this repository because it carries the game's own
+data.
+
+Known on the Deck so far: that it runs — the owner's report, not a test on
+this PC. Not measured there: frame rate, thermals and battery, suspend/resume,
+audio through SteamOS PipeWire, Steam Input mapping, the exact gamescope
+scaling on 1280×800, and save/load. `VALIDATION.json` is the record.
 
 ## If something fails
 

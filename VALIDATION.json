@@ -20,11 +20,20 @@
       "sha256": "524f3599f91110e3b42150eea82757afebaaaecbf99835c6fbc317dcd362d7e8"
     },
     "play": "passed: the game opened its title screen at 1280x720",
+    "clone_build": {
+      "utc": "2026-12-07T23:53:26+00:00",
+      "where": "a fresh git clone of the published repository, built headless with --iso",
+      "seconds": 456,
+      "binary_bytes": 111110240,
+      "binary_sha256": "524f3599f91110e3b42150eea82757afebaaaecbf99835c6fbc317dcd362d7e8",
+      "note": "byte-identical to the binary the project's SteamDeck-Hulk package ships"
+    },
     "evidence": "logs/recompiler-test/final-BUILD.json, final-recompile.log, final-chosen.png, final-ready.png and final-game.png, kept by the developer outside this folder"
   },
   "deck": {
+    "performed": false,
     "measured_here": false,
-    "owner_report": "2026-12-07: the owner reports the game working on their Steam Deck (SteamOS); it starts and plays.",
+    "owner_report": "2026-12-07: the owner reports the game running on their Steam Deck (SteamOS).",
     "note": "The Deck runs the project's movable SteamOS package built from this folder, not the builder itself; the package is not published because it carries the game data. Frame rate, thermals and battery, suspend/resume, audio through SteamOS PipeWire, Steam Input mapping, gamescope scaling at 1280x800 and save/load were not measured."
   },
   "not_verified": [
