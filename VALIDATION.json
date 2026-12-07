@@ -34,7 +34,7 @@
     "performed": false,
     "measured_here": false,
     "owner_report": "2026-12-07: the owner reports the game running on their Steam Deck (SteamOS).",
-    "note": "The Deck runs the project's movable SteamOS package built from this folder, not the builder itself; the package is not published because it carries the game data. Frame rate, thermals and battery, suspend/resume, audio through SteamOS PipeWire, Steam Input mapping, gamescope scaling at 1280x800 and save/load were not measured."
+    "note": "A Deck run uses the project's movable SteamOS package built from this folder, not the builder itself; the package is not published because it carries the game data. Frame rate, thermals and battery, suspend/resume, audio through SteamOS PipeWire, Steam Input mapping, gamescope scaling at 1280x800 and save/load were not measured."
   },
   "not_verified": [
     "a Recompile on another PC (only this PC's host was used)",

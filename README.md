@@ -55,7 +55,7 @@ data, no ISO and no saves** — you supply the disc.
    If a copy lost its execute bit, use `bash Recompiler.sh`. A native window
    opens; there is no browser, no URL and no server.
 
-3. Press **Recompile game**. The first run takes roughly 8–10 minutes: it
+3. Press **Recompile game**. The first run takes roughly 6–8 minutes: it
    reads the disc, verifies `Default.xex`, prepares the English data, generates
    the C++ with ReXGlue, and compiles the native binary. Press **Play** when it
    finishes.
@@ -162,12 +162,21 @@ git pull
 ./Recompiler.sh        # then press Recompile
 ```
 
+To see whether there is anything to pull before you do:
+
+```bash
+git fetch
+git log --oneline HEAD..origin/main
+```
+
 `git pull` rewrites only the tracked tool files: `iso/`, `work/` and the saves
-in `work/user/` are untracked and stay as they are. Press **Recompile** after
-an update, because `work/build` and `project/generated` are rebuilt from
-scratch and the updated sources have to be compiled (6–8 minutes on the build
-PC). A copy without git updates the same way: replace the tool files and keep
-`iso/` and `work/`. `git log --oneline` lists what changed.
+in `work/user/` are untracked and stay as they are. It replaces `sdk/` and
+`toolchain/gcc13/` wholesale when an update changes them, and the next
+Recompile uses the new ones. Press **Recompile** after an update, because
+`work/build` and `project/generated` are rebuilt from scratch and the updated
+sources have to be compiled (6–8 minutes on the build PC). A copy without git
+updates the same way: replace the tool files and keep `iso/` and `work/`.
+`git log --oneline` lists what changed.
 
 ## Playing
 
@@ -204,7 +213,8 @@ What the Deck package adds to that binary:
 - the extracted game data, and a writable `user/` for saves and shader cache.
 
 It is not published with this repository because it carries the game's own
-data.
+data, and the script that assembles it (`build-steam-deck.sh`) belongs to the
+project's builder, which is not part of this repository either.
 
 Known on the Deck so far: that it runs — the owner's report, not a test on
 this PC. Not measured there: frame rate, thermals and battery, suspend/resume,
