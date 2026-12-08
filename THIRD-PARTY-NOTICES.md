@@ -38,6 +38,9 @@ The SDK is two differently licensed parts, as its own notice says.
   SDK do not link this code, so the game binary is not GPL-covered by it.
 - Source for the bundled tool: <https://github.com/rexglue/rexglue-sdk> at the
   0.13.0 release tag, which is the tag the prebuilt binary corresponds to.
+  The folder ships `rexglue` under GPLv2 section 3(c): the notice that names
+  where to obtain the source travels with the binary, so keep that notice if
+  you pass the folder on.
 
 ## GCC 13 runtime headers
 
@@ -56,7 +59,7 @@ The SDK is two differently licensed parts, as its own notice says.
 | disasm | GPL-2.0-or-later | `licenses/sdk/disasm/` |
 | excrypt | BSD-3-Clause | `licenses/sdk/excrypt/` |
 | FFmpeg | LGPL-2.1-or-later | `licenses/sdk/FFmpeg/` |
-| glslang | see the folder (BSD-3-Clause for glslang proper) | `licenses/sdk/glslang/` |
+| glslang | BSD-3-Clause | `licenses/sdk/glslang/` |
 | Dear ImGui | MIT | `licenses/sdk/imgui/` |
 | inja | MIT | `licenses/sdk/inja/` |
 | libmspack | LGPL-2.1 | `licenses/sdk/libmspack/` |

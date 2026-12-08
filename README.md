@@ -22,7 +22,7 @@ cd Hulk2008-Recompiler
 ./Recompiler.sh
 ```
 
-The repository is the tool itself, ready to run: about 1,735 files and 420 MB,
+The repository is the tool itself, ready to run: about 1,738 files and 420 MB,
 because the ReXGlue 0.13.0 SDK (402 MB, mostly prebuilt libraries) and the GCC 13
 headers travel with it, so nothing is downloaded on a build. A clone takes
 about 525 MB on disk once `git` keeps its own copy of those files, so clone it
