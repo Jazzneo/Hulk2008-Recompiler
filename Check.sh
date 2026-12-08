@@ -47,6 +47,7 @@ required=(
   PROVENANCE.md
   BUILD-INFO.json
   VALIDATION.json
+  recomplauncher.json
   lib/launch-args.sh
   lib/audio_callback_dispatch_shim.cpp
   lib/libaudio_callback_pacing.so
@@ -163,6 +164,38 @@ PY
   fi
 else
   bad "python3 is missing; cannot parse the metadata"
+fi
+
+echo
+echo "== RecompLauncher file =="
+if [[ -f "$HERE/recomplauncher.json" ]]; then
+  if python3 - "$HERE" <<'PY'
+import json
+import os
+import sys
+
+here = sys.argv[1]
+app = json.load(open(os.path.join(here, "recomplauncher.json"), encoding="utf-8"))
+assert app.get("format") == 1, "format must be 1"
+assert app.get("repo") == "Jazzneo/Hulk2008-Recompiler", "repo must name this project"
+for part in ("start", "prepare"):
+    section = app[part]
+    assert any(os.path.isfile(os.path.join(here, program)) for program in section["program"]), part
+    for argument in section.get("args", []):
+        for outside in ("{install}", "{local}", "{config}", "{appdata}", "{documents}", "{home}"):
+            assert outside not in argument, f"{part} writes/reads outside {{data}}: {argument}"
+assert "{input:game}" in " ".join(app["prepare"].get("args", [])), "prepare needs the player's copy"
+assert app["prepare"].get("done"), "prepare needs its done files"
+assert app["prepare"].get("keeps_copy") is True, "keeps_copy expected"
+print("recomplauncher.json: repo, programs, data paths and done files check out")
+PY
+  then
+    ok "recomplauncher.json is valid and its programs exist here"
+  else
+    bad "recomplauncher.json is invalid or names a missing program"
+  fi
+else
+  bad "recomplauncher.json is missing"
 fi
 
 echo
