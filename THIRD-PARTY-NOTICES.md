@@ -6,20 +6,38 @@ and the project under `project/` — is licensed under the MIT License; see
 `LICENSE`.
 
 The folder also ships third-party software, and each part keeps its own
-license. The texts are the authoritative ones, in this folder:
+license. The texts are the authoritative ones, in this folder.
 
 ## ReXGlue 0.13.0 (linux-amd64)
 
-- License: **GPL-2.0-or-later**.
-- Files: `sdk/` — the prebuilt `sdk/bin/` tools (including `rexglue`) and the
-  host libraries the build links.
-- Texts: `licenses/sdk/LICENSE`, `licenses/sdk/rexglue-COPYING.txt`, and the
+The SDK is two differently licensed parts, as its own notice says.
+
+### Runtime libraries and headers — BSD-3-Clause
+
+- Files: `sdk/lib/` (the prebuilt libraries the build links, including the
+  SDL3 variants), `sdk/include/`, `sdk/cmake/`.
+- License: **BSD-3-Clause**. Copyright (c) 2026 Tom Clay
+  <tomc@tctechstuff.com>; portions of this software are derived from the
+  Xenia project, Copyright (c) 2022 Ben Vanik and Xenia project contributors
+  (<https://xenia.jp>).
+- Text: `licenses/sdk/LICENSE`.
+- The binary you build links these libraries. Keep this notice and
+  `licenses/sdk/LICENSE` with any copy you share. Do not redistribute the game
+  binary in any case: it needs the game's own data, which this repository
+  grants no rights to.
+
+### `rexglue` build tool — GPL-2.0-or-later
+
+- Files: `sdk/bin/rexglue` and `sdk/bin/rexglue-COPYING.txt`,
+  `sdk/bin/rexglue-NOTICE.txt`.
+- License: **GPL-2.0-or-later**. The tool includes the PowerPC disassembler of
+  GNU binutils (`thirdparty/disasm/ppc-dis.c`).
+- Texts: `licenses/sdk/rexglue-COPYING.txt`, `licenses/sdk/disasm/`, and the
   notice at `sdk/bin/rexglue-NOTICE.txt`.
-- Source for the bundled binaries: <https://github.com/rexglue/rexglue-sdk> at
-  the 0.13.0 release tag.
-- The game binary you build links these libraries, so it is covered by the GPL
-  as well. Do not redistribute it in any case: it needs the game's own data,
-  and this repository grants no rights to the game.
+- It is used at build time only; the notice states that titles built with the
+  SDK do not link this code, so the game binary is not GPL-covered by it.
+- Source for the bundled tool: <https://github.com/rexglue/rexglue-sdk> at the
+  0.13.0 release tag, which is the tag the prebuilt binary corresponds to.
 
 ## GCC 13 runtime headers
 
@@ -35,7 +53,7 @@ license. The texts are the authoritative ones, in this folder:
 | Component | License | Text |
 | --- | --- | --- |
 | CLI11 | BSD-3-Clause | `licenses/sdk/cli11/` |
-| disasm | GPL-2.0 | `licenses/sdk/disasm/` |
+| disasm | GPL-2.0-or-later | `licenses/sdk/disasm/` |
 | excrypt | BSD-3-Clause | `licenses/sdk/excrypt/` |
 | FFmpeg | LGPL-2.1-or-later | `licenses/sdk/FFmpeg/` |
 | glslang | see the folder (BSD-3-Clause for glslang proper) | `licenses/sdk/glslang/` |

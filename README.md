@@ -308,11 +308,13 @@ scaling on 1280×800, and save/load. `VALIDATION.json` is the record.
 ## License
 
 The tool's own code is MIT-licensed: see `LICENSE`. The bundled ReXGlue 0.13.0
-SDK is GPL-2.0-or-later and the GCC 13 headers are GPL-3.0-or-later with the
-GCC Runtime Library Exception; every bundled library's text is under
-`licenses/`, and `THIRD-PARTY-NOTICES.md` maps each component to its file. The
-game, its ISO and the data extracted from it are the owner's and are not
-licensed by this repository.
+SDK is two parts: the runtime libraries and headers the built game links are
+BSD-3-Clause (Tom Clay, with portions from Xenia), while the `rexglue` build
+tool is GPL-2.0-or-later because it includes binutils' PowerPC disassembler.
+The GCC 13 headers are GPL-3.0-or-later with the GCC Runtime Library
+Exception. Every text is under `licenses/`, and `THIRD-PARTY-NOTICES.md` maps
+each component to its file. The game, its ISO and the data extracted from it
+are the owner's and are not licensed by this repository.
 
 ## Provenance and limits
 
@@ -323,9 +325,10 @@ versions and the pinned input. `VALIDATION.json` keeps what was tested on the
 build PC separate from what was not.
 
 The scripts and the window are MIT-licensed (see `LICENSE`) and are a personal
-build tool for your own disc; this repository grants no rights to the game. The bundled ReXGlue binaries are
-GPL-2.0-or-later, their notices travel in `sdk/` and `licenses/sdk/`, and
-their corresponding source is the public
+build tool for your own disc; this repository grants no rights to the game. The
+SDK runtime libraries the build links are BSD-3-Clause, the `rexglue` build
+tool is GPL-2.0-or-later, and their notices travel in `sdk/` and `licenses/sdk/`;
+the corresponding source for the bundled tool is the public
 <https://github.com/rexglue/rexglue-sdk> repository at the 0.13.0 release tag.
 
 A successful compile is not proof of gameplay. The PC results above are

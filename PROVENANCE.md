@@ -42,10 +42,13 @@ part of it.
   project is
   `271f501ff54b751f3cc70e2f018187b114eeb1efcc71823f2b3c30163f0810d3`.
 - The SDK's `licenses/` directory and `bin/rexglue-NOTICE.txt` are copied
-  into `sdk/`. ReXGlue is GPL-2.0-or-later; keep those notices with the tool.
-  The corresponding source for the bundled binaries is the public repository
-  <https://github.com/rexglue/rexglue-sdk> at the 0.13.0 release tag (stated
-  in `sdk/bin/rexglue-NOTICE.txt`).
+  into `sdk/`. The SDK runtime libraries and headers are BSD-3-Clause (Tom
+  Clay, portions Xenia; `licenses/sdk/LICENSE`); the bundled `rexglue` build
+  tool is GPL-2.0-or-later because it includes GNU binutils' PowerPC
+  disassembler (`sdk/bin/rexglue-NOTICE.txt`), and the built game does not
+  link it. Keep those notices with the folder. The corresponding source for
+  the bundled tool is the public repository
+  <https://github.com/rexglue/rexglue-sdk> at the 0.13.0 release tag.
 - The SDK was built against GCC 13's `libstdc++`, so this folder carries the
   GCC 13 headers under `toolchain/gcc13/` and compiles with `-nostdinc++`.
   These are the headers the prebuilt SDK expects; newer headers are not a

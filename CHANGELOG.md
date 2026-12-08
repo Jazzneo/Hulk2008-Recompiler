@@ -24,9 +24,10 @@ The first tagged release, and the first with RecompLauncher support.
   leaves the previous build usable.
 - `Check.sh` validates the launcher manifest, and `VALIDATION.json` records
   the measured launcher run.
-- Open-source licensing: the tool's own code is MIT (`LICENSE`), every bundled
-  library's text is under `licenses/`, and `THIRD-PARTY-NOTICES.md` maps each
-  component to its license.
+- Open-source licensing: the tool's own code is MIT (`LICENSE`), the SDK
+  runtime it links is BSD-3-Clause, the `rexglue` build tool is
+  GPL-2.0-or-later, the GCC headers keep their exception, and
+  `THIRD-PARTY-NOTICES.md` maps each component to its text under `licenses/`.
 
 ### Changed
 

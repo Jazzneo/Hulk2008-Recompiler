@@ -175,10 +175,18 @@ if [[ -f "$HERE/LICENSE" ]] && grep -q '^MIT License' "$HERE/LICENSE"; then
 else
   bad "LICENSE is missing or is not the MIT license"
 fi
-if [[ -f "$HERE/THIRD-PARTY-NOTICES.md" ]] && grep -q 'GPL-2.0-or-later' "$HERE/THIRD-PARTY-NOTICES.md"; then
-  ok "third-party notices name the bundled licenses"
+if [[ -f "$HERE/THIRD-PARTY-NOTICES.md" ]] &&
+   grep -q 'BSD-3-Clause' "$HERE/THIRD-PARTY-NOTICES.md" &&
+   grep -q 'GPL-2.0-or-later' "$HERE/THIRD-PARTY-NOTICES.md"; then
+  ok "third-party notices name the SDK runtime (BSD-3) and tool (GPL) licenses"
 else
-  bad "THIRD-PARTY-NOTICES.md is missing or incomplete"
+  bad "THIRD-PARTY-NOTICES.md is missing or does not name the SDK licenses"
+fi
+if grep -q 'Redistribution and use in source and binary forms' "$HERE/licenses/sdk/LICENSE" 2>/dev/null &&
+   grep -q 'GNU GENERAL PUBLIC LICENSE' "$HERE/licenses/sdk/rexglue-COPYING.txt" 2>/dev/null; then
+  ok "the bundled BSD-3 and GPL-2 texts are the right ones"
+else
+  bad "licenses/sdk/LICENSE or rexglue-COPYING.txt is missing or unexpected"
 fi
 for license_dir in licenses/sdk licenses/gcc; do
   if [[ -d "$HERE/$license_dir" ]]; then
