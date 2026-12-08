@@ -27,6 +27,7 @@
     ],
     "keeps_copy": true
   },
+  "system": { "linux": { "glibc": "2.38" } },
   "saves": ["{data}/user"],
   "folders": {
     "game": [{ "path": "{data}/game" }],

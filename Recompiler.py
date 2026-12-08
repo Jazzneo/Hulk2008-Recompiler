@@ -208,6 +208,7 @@ class Recompiler:
         self._stage_fraction = 0.0
         self._last_progress = -1.0
         self._last_progress_text = ""
+        self._prepare_lock = None
         self._progress_band = (0.0, 1.0)
 
     # -- environment ---------------------------------------------------------
@@ -778,6 +779,9 @@ class Recompiler:
             self._extract(disc)
         elif not self.game_status(force=True)["verified"]:
             raise JobFailed("no extracted game data: choose your disc image again.")
+        # Only now, with the copy read and checked, is the finished marker
+        # stale: a wrong or unreadable copy leaves the last build usable.
+        self._forget_build()
         self._prepare_build_dir()
         self._codegen()
         self._configure()
@@ -1321,15 +1325,26 @@ class Recompiler:
 
     # -- RecompLauncher ------------------------------------------------------
 
-    def release_version(self) -> str:
-        """A stamp of what a build was made from; a new release changes it.
+    def _release_environment(self) -> str:
+        """The SDK, its headers and the pinned disc, without the assembly time
+        (a release that only changes docs must not force a rebuild)."""
+        try:
+            info = json.loads((self.root / "BUILD-INFO.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return "dev"
+        sdk = str(info.get("sdk", {}).get("archive_sha256", ""))
+        headers = str(info.get("toolchain", {}).get("header_bytes", ""))
+        if not sdk:
+            return "dev"
+        return f"{sdk[:12]}|{headers}"
 
-        BUILD-INFO.json moves with every assembly, and the digest covers the
-        files that shape the binary, so a release that changed the pipeline
-        rebuilds even if its metadata was not regenerated.
+    def release_version(self) -> str:
+        """A stamp of what a build was made from; new code or a new SDK changes it.
+
+        The digest covers the files that shape the binary, so a release that
+        changed the pipeline rebuilds even when its metadata moved too.
         """
         shipping = [
-            self.root / "BUILD-INFO.json",
             self.root / "Recompiler.py",
             self.root / "Play.sh",
             self.lib / "launch-args.sh",
@@ -1344,7 +1359,7 @@ class Recompiler:
                 continue
             digest.update(path.relative_to(self.root).as_posix().encode())
             digest.update(hashlib.sha256(path.read_bytes()).digest())
-        return f"{TITLE_ID}|{XEX_SHA256[:12]}|{digest.hexdigest()[:16]}"
+        return f"{TITLE_ID}|{self._release_environment()}|{digest.hexdigest()[:16]}"
 
     def built_version(self) -> Optional[str]:
         try:
@@ -1378,15 +1393,33 @@ class Recompiler:
         return disc is None or self._source_matches(disc)
 
     def _forget_build(self) -> None:
-        """Drop the finished marker before anything is written, so a cut-short
-        build never looks finished, and clear a cancelled run's leftovers."""
+        """Drop the finished marker once the copy is checked, before the build
+        writes, so a cut-short build never looks finished."""
         try:
             (self.work / ".built-version").unlink()
         except OSError:
             pass
+
+    def _clear_leftovers(self) -> None:
+        """Remove what a cancelled run left behind; no lock survives a kill."""
         leftover = self.work / "game.tmp"
         if leftover.exists():
             shutil.rmtree(leftover, ignore_errors=True)
+
+    def _lock_data(self):
+        """One setup step per data folder; False when another one holds it."""
+        try:
+            import fcntl
+        except ImportError:
+            return None
+        self.work.mkdir(parents=True, exist_ok=True)
+        handle = open(self.work / ".prepare.lock", "w")
+        try:
+            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            handle.close()
+            return False
+        return handle
 
     def prepare(self, requested_game: Optional[str]) -> int:
         """Windowless build for RecompLauncher: progress lines, 0 when ready."""
@@ -1396,6 +1429,14 @@ class Recompiler:
             except (AttributeError, ValueError):
                 pass
         self.progress_sink = self._prepare_progress
+        try:
+            self._prepare_lock = self._lock_data()
+        except OSError as exc:
+            print(f"error: cannot write in the data folder: {exc}", flush=True)
+            return 1
+        if self._prepare_lock is False:
+            print("error: another setup is already running in this data folder", flush=True)
+            return 1
         wanted = self.release_version()
         try:
             disc = self._prepare_disc(requested_game)
@@ -1405,7 +1446,7 @@ class Recompiler:
         if self._build_is_current(disc):
             print("progress 1 Already built", flush=True)
             return 0
-        self._forget_build()
+        self._clear_leftovers()
 
         try:
             self._open_job_log()

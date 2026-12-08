@@ -114,8 +114,9 @@ With `--data DIR` (what RecompLauncher passes), that whole tree moves under
 `DIR/project` (a copy of `project/` with absolute paths), `DIR/user` (saves and
 the game's own logs), `DIR/logs` (the build log), `DIR/cache` and `DIR/shim`
 (the audio shim), plus `settings.json`, `BUILD.json`, `source.json` and
-`.built-version` at the top. The launcher path writes nothing into the release
-folder at all.
+`.built-version` at the top. The launcher step writes nothing into the release
+folder itself; its scratch goes to the temporary folder the launcher creates
+under it and removes afterwards.
 
 ## Requirements
 
