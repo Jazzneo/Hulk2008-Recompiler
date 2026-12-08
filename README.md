@@ -22,7 +22,7 @@ cd Hulk2008-Recompiler
 ./Recompiler.sh
 ```
 
-The repository is the tool itself, ready to run: 1,734 files and 413 MB,
+The repository is the tool itself, ready to run: about 1,735 files and 420 MB,
 because the ReXGlue 0.13.0 SDK (402 MB, mostly prebuilt libraries) and the GCC 13
 headers travel with it, so nothing is downloaded on a build. A clone takes
 about 525 MB on disk once `git` keeps its own copy of those files, so clone it
@@ -30,6 +30,10 @@ with that much free. The folder the clone lands in is `Hulk2008-Recompiler`;
 that name is fine, as are `hulk2008 Recompiler` and any other, because every
 script finds its own files relative to itself. The repository holds **no game
 data, no ISO and no saves** — you supply the disc.
+
+Tagged releases carry this same folder as
+`hulk2008-recompiler-<version>-linux-x86_64.tar.gz` with a `.sha256` beside it;
+`v1.0.0` is the first. `CHANGELOG.md` lists what each release changed.
 
 ## Quick start
 
@@ -205,8 +209,8 @@ this copy**).
 
 ### Updating this copy
 
-This package was assembled on 2026-12-07 with ReXGlue 0.13.0; `BUILD-INFO.json`
-records the versions and the pinned disc. From a clone:
+This package is release 1.0.0, assembled on 2026-12-08 with ReXGlue 0.13.0;
+`BUILD-INFO.json` records the versions and the pinned disc. From a clone:
 
 ```bash
 cd Hulk2008-Recompiler
