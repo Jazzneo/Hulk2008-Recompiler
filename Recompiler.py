@@ -38,7 +38,7 @@ import traceback
 from collections import deque
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterable, Optional
+from typing import Callable, Iterable, Optional
 
 # Never leave a __pycache__ in the tool folder: a clone that ran --check or
 # --headless must still pass `Check.sh --assembly`.
@@ -47,6 +47,20 @@ sys.dont_write_bytecode = True
 from xdvdfs import ExtractionCancelled, XdvdfsError, XdvdfsVolume
 
 APP_NAME = "hulk2008 Recompiler"
+
+# Where each pipeline stage sits in the single 0-1 bar RecompLauncher shows.
+STAGE_BANDS: dict[str, tuple[float, float]] = {
+    "Checking this computer": (0.00, 0.02),
+    "Reading the disc": (0.02, 0.30),
+    "Verifying the disc": (0.30, 0.34),
+    "Preparing the game data": (0.34, 0.38),
+    "Using the extracted game data": (0.02, 0.38),
+    "Generating C++ from Default.xex": (0.38, 0.46),
+    "Configuring the build": (0.46, 0.50),
+    "Compiling the native Linux game": (0.50, 0.96),
+    "Finishing": (0.96, 1.00),
+}
+
 ISO_NAME = "Incredible Hulk, The (USA) (En,Fr).iso"
 ISO_BYTES = 7_835_492_352
 
@@ -137,18 +151,24 @@ def count_tree(root: Path) -> tuple[int, int]:
 class Recompiler:
     """Owns the workspace, the pipeline and its observable state."""
 
-    def __init__(self, root: Path):
+    def __init__(self, root: Path, data: Optional[Path] = None):
         self.root = root.resolve()
+        # --data (or RECOMPLAUNCHER_DATA) puts everything this tool writes in one
+        # folder, so a launcher can update the release folder under the game
+        # without losing the extraction, the build or the saves.
+        self.data = data.resolve() if data is not None else None
+        self.work = self.data if self.data is not None else self.root / "work"
         self.iso_dir = self.root / "iso"
-        self.work = self.root / "work"
         self.settings_file = self.work / "settings.json"
         self.game = self.work / "game"
         self.build = self.work / "build"
         self.user = self.work / "user"
         self.logs = self.work / "logs"
-        self.project = self.root / "project"
+        self.project_source = self.root / "project"
+        self.project = (self.work / "project") if self.data is not None else self.project_source
         self.sdk = self.root / "sdk"
         self.lib = self.root / "lib"
+        self.shim_dir = (self.work / "shim") if self.data is not None else self.lib
         self.toolchain = self.root / "toolchain" / "gcc13" / "include" / "c++" / "13"
         self.manifest = self.project / "hulk_manifest.toml"
         self.source_file = self.work / "source.json"
@@ -180,6 +200,10 @@ class Recompiler:
         self._play_process: Optional[subprocess.Popen] = None
         self._play_started: Optional[float] = None
         self._cache: dict[str, tuple[float, dict]] = {}
+        self.progress_sink: Optional[Callable[[float, str], None]] = None
+        self._progress_value = 0.0
+        self._progress_text = ""
+        self._progress_band = (0.0, 1.0)
 
     # -- environment ---------------------------------------------------------
 
@@ -534,7 +558,9 @@ class Recompiler:
             self.stage = stage
             self.detail = detail
             self.progress = None
+        self._progress_band = STAGE_BANDS.get(stage, (0.0, 1.0))
         self._log(f"==> {stage}" + (f" — {detail}" if detail else ""))
+        self._emit_progress(self._progress_value, stage)
 
     def _set_progress(self, value: Optional[float], label: str) -> None:
         with self._lock:
@@ -542,6 +568,31 @@ class Recompiler:
                 self.progress = None
             else:
                 self.progress = {"value": max(0.0, min(1.0, value)), "label": label}
+        if value is not None:
+            self._emit_progress(value, label)
+
+    def _emit_progress(self, value: float, text: str) -> None:
+        """One `progress <0-1> <text>` line, the way RecompLauncher reads it.
+
+        Each stage reports its own fraction; this maps it into that stage's
+        slice of the whole build, so the bar only ever moves forward.
+        """
+        sink = self.progress_sink
+        if sink is None:
+            return
+        low, high = self._progress_band
+        fraction = max(0.0, min(1.0, float(value)))
+        sink(low + (high - low) * fraction, " ".join(str(text).split()))
+
+    def _prepare_progress(self, value: float, text: str) -> None:
+        text = " ".join(str(text).split())
+        if not text:
+            return
+        if abs(value - self._progress_value) < 0.01 and text == self._progress_text:
+            return
+        self._progress_value = value
+        self._progress_text = text
+        print(f"progress {value:.2f} {text}", flush=True)
 
     # -- job plumbing --------------------------------------------------------
 
@@ -711,17 +762,44 @@ class Recompiler:
 
     # -- pipeline ------------------------------------------------------------
 
-    def _job(self, disc: Disc) -> None:
+    def _job(self, disc: Optional[Disc]) -> None:
         self._cancel.clear()
+        self._sync_project()
         self._preflight(disc)
-        self._extract(disc)
+        if disc is not None:
+            self._extract(disc)
+        elif not self.game_status(force=True)["verified"]:
+            raise JobFailed("no extracted game data: choose your disc image again.")
         self._prepare_build_dir()
         self._codegen()
         self._configure()
         self._build()
         self._finish(disc)
 
-    def _preflight(self, disc: Disc) -> None:
+    def _sync_project(self) -> None:
+        """With --data, build from a copy of project/ inside the data folder."""
+        if self.data is None:
+            return
+        self.project.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(self.project_source / "CMakeLists.txt", self.project / "CMakeLists.txt")
+        # Replace src/ instead of merging it, so a file removed from the release
+        # does not stay behind in an old data folder and get compiled.
+        shutil.rmtree(self.project / "src", ignore_errors=True)
+        shutil.copytree(self.project_source / "src", self.project / "src")
+        manifest = (self.project_source / "hulk_manifest.toml").read_text(encoding="utf-8")
+        roots = {
+            "game_root": str(self.game),
+            "file_path": str(self.game / "default.xex"),
+        }
+        for key, value in roots.items():
+            manifest = re.sub(
+                rf"(?m)^{key}\s*=.*$",
+                lambda _match, line=f'{key} = "{value}"': line,
+                manifest,
+            )
+        (self.project / "hulk_manifest.toml").write_text(manifest, encoding="utf-8")
+
+    def _preflight(self, disc: Optional[Disc] = None) -> None:
         self._stage("Checking this computer")
         missing = [name for name in ("clang", "clang++", "cmake", "ninja") if not self.which(name)]
         if missing:
@@ -764,7 +842,7 @@ class Recompiler:
                 raise JobFailed(f"the recompiler project is incomplete: missing project/{relative}")
 
         try:
-            free = shutil.disk_usage(self.root).free
+            free = shutil.disk_usage(self.work if self.work.exists() else self.root).free
         except OSError as exc:
             raise JobFailed(f"cannot read free disk space: {exc}") from exc
         need = BUILD_SPACE if self.game_status(force=True)["verified"] else EXTRACT_SPACE
@@ -779,7 +857,7 @@ class Recompiler:
         self._log(f"clang: {clangxx} ({clang_version})")
         self._log(f"ninja: {self.which('ninja')}")
         self._log(f"disk:  {human_bytes(free)} free")
-        if disc.bytes != ISO_BYTES:
+        if disc is not None and disc.bytes != ISO_BYTES:
             self._log(
                 f"warning: the ISO is {human_bytes(disc.bytes)}, the supported image is "
                 f"{human_bytes(ISO_BYTES)}; Default.xex will decide."
@@ -1004,7 +1082,7 @@ class Recompiler:
             if total:
                 self._set_progress(done / total, f"{done} / {total} build steps")
 
-    def _finish(self, disc: Disc) -> None:
+    def _finish(self, disc: Optional[Disc] = None) -> None:
         self._stage("Finishing")
         self._build_audio_shim()
         release = self.build / "Release"
@@ -1016,7 +1094,7 @@ class Recompiler:
             "sdk": "ReXGlue 0.13.0",
             "title_id": TITLE_ID,
             "media_id": MEDIA_ID,
-            "iso": {"path": str(disc.path), "name": disc.path.name, "bytes": disc.bytes},
+            "iso": self._iso_record(disc),
             "game": {
                 "files": game["files"],
                 "bytes": game["bytes"],
@@ -1042,9 +1120,20 @@ class Recompiler:
         self._log(f"module count: {len(modules)}")
         self._log("ready: press Play to launch the game")
 
+    def _iso_record(self, disc: Optional[Disc]) -> dict:
+        if disc is not None:
+            return {"path": str(disc.path), "name": disc.path.name, "bytes": disc.bytes}
+        try:
+            record = json.loads(self.source_file.read_text(encoding="utf-8"))
+            iso = record.get("iso")
+        except (OSError, ValueError):
+            iso = None
+        return iso if isinstance(iso, dict) else {}
+
     def _build_audio_shim(self) -> None:
         source = self.lib / "audio_callback_dispatch_shim.cpp"
-        output = self.lib / "libaudio_callback_pacing.so"
+        self.shim_dir.mkdir(parents=True, exist_ok=True)
+        output = self.shim_dir / "libaudio_callback_pacing.so"
         clangxx = self.which("clang++")
         if not source.is_file() or not clangxx:
             if not output.is_file():
@@ -1158,7 +1247,7 @@ class Recompiler:
             process = subprocess.Popen(
                 ["bash", str(self.root / "Play.sh")],
                 cwd=str(self.root),
-                env=os.environ.copy(),
+                env=self._play_env(),
                 stdin=subprocess.DEVNULL,
                 stdout=handle,
                 stderr=subprocess.STDOUT,
@@ -1172,6 +1261,155 @@ class Recompiler:
         self._log(f"launched game: pid {process.pid}; log {self.launch_log}")
         return {"pid": process.pid}
 
+    def _play_env(self) -> dict[str, str]:
+        """Play.sh reads these, so the game starts from this build and data folder."""
+        env = os.environ.copy()
+        env["HULK_WORK"] = str(self.work)
+        env["HULK_SHIM"] = str(self.shim_dir / "libaudio_callback_pacing.so")
+        if self.data is not None:
+            env["HULK_CACHE_ROOT"] = str(self.work / "cache")
+        return env
+
+    def play(self, foreground: bool = True) -> int:
+        """Start the built game; in the foreground this process becomes it."""
+        error: Optional[str] = None
+        if self.running:
+            error = "a recompile is still running"
+        elif not self.game_status(force=True)["verified"]:
+            error = "the extracted game data is missing; set the game up again"
+        elif not (self.build / "Release" / "hulk").is_file():
+            error = "the game is not built yet; run the setup first"
+        elif not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
+            error = "no graphical session (DISPLAY/WAYLAND_DISPLAY is not set)"
+        if error is not None:
+            print(f"error: {error}", file=sys.stderr)
+            return 2
+        self.logs.mkdir(parents=True, exist_ok=True)
+        command = ["bash", str(self.root / "Play.sh")]
+        env = self._play_env()
+        if foreground:
+            os.chdir(self.root)
+            os.execvpe("bash", command, env)
+        try:
+            process = subprocess.Popen(
+                command,
+                cwd=str(self.root),
+                env=env,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                start_new_session=True,
+            )
+        except OSError as exc:
+            print(f"error: cannot launch the game: {exc}", file=sys.stderr)
+            return 2
+        print(f"started the game: pid {process.pid}", flush=True)
+        return 0
+
+    # -- RecompLauncher ------------------------------------------------------
+
+    def release_version(self) -> str:
+        """A stamp of what a build was made from; a new release changes it.
+
+        BUILD-INFO.json moves with every assembly, and the digest covers the
+        files that shape the binary, so a release that changed the pipeline
+        rebuilds even if its metadata was not regenerated.
+        """
+        shipping = [
+            self.root / "BUILD-INFO.json",
+            self.root / "Recompiler.py",
+            self.root / "Play.sh",
+            self.lib / "launch-args.sh",
+            self.lib / "audio_callback_dispatch_shim.cpp",
+            self.project_source / "CMakeLists.txt",
+            self.project_source / "hulk_manifest.toml",
+        ]
+        shipping += sorted((self.project_source / "src").glob("**/*"))
+        digest = hashlib.sha256()
+        for path in sorted(shipping, key=str):
+            if not path.is_file():
+                continue
+            digest.update(path.relative_to(self.root).as_posix().encode())
+            digest.update(hashlib.sha256(path.read_bytes()).digest())
+        return f"{TITLE_ID}|{XEX_SHA256[:12]}|{digest.hexdigest()[:16]}"
+
+    def built_version(self) -> Optional[str]:
+        try:
+            return (self.work / ".built-version").read_text(encoding="utf-8").strip()
+        except OSError:
+            return None
+
+    def prepare(self, requested_game: Optional[str]) -> int:
+        """Windowless build for RecompLauncher: progress lines, 0 when ready."""
+        for stream in (sys.stdout, sys.stderr):
+            try:
+                stream.reconfigure(encoding="utf-8", errors="replace")
+            except (AttributeError, ValueError):
+                pass
+        self.progress_sink = self._prepare_progress
+        wanted = self.release_version()
+        binary = self.build / "Release" / "hulk"
+        if binary.is_file() and self.built_version() == wanted:
+            print("progress 1 Already built", flush=True)
+            return 0
+
+        marker = self.work / ".built-version"
+        try:
+            marker.unlink()
+        except OSError:
+            pass
+        leftover = self.work / "game.tmp"
+        if leftover.exists():
+            shutil.rmtree(leftover, ignore_errors=True)
+
+        disc: Optional[Disc] = None
+        if requested_game:
+            path = Path(requested_game).expanduser()
+            try:
+                info = path.stat()
+            except OSError:
+                print(f"wrong-input game That file is not there: {path}", flush=True)
+                return 2
+            if not stat.S_ISREG(info.st_mode):
+                print(f"wrong-input game That is not a file: {path}", flush=True)
+                return 2
+            disc = Disc(path=path.resolve(), bytes=info.st_size, mtime_ns=info.st_mtime_ns)
+        elif not self.game_status(force=True)["verified"]:
+            print("wrong-input game Choose your Xbox 360 disc image (.iso) again.", flush=True)
+            return 2
+
+        try:
+            self._open_job_log()
+        except OSError as exc:
+            print(f"error: cannot write the build log: {exc}", flush=True)
+            return 1
+        started = time.time()
+        self._log(f"{APP_NAME} prepare — {utc_now()}")
+        self._log(f"folder: {self.root}")
+        self._log(f"data:   {self.work}")
+        try:
+            self._job(disc)
+        except JobCancelled:
+            print("error: cancelled", flush=True)
+            return 130
+        except JobFailed as exc:
+            message = str(exc)
+            hints = ("not the supported disc", "no Default.xex", "cannot read the disc")
+            if any(hint in message for hint in hints):
+                print(f"wrong-input game {message}", flush=True)
+            else:
+                print(f"error: {message}", flush=True)
+            return 1
+        except Exception as exc:  # noqa: BLE001 - the launcher shows the last lines
+            self._log(traceback.format_exc())
+            print(f"error: {type(exc).__name__}: {exc}", flush=True)
+            return 1
+        finally:
+            self._close_job_log()
+        self._write_atomic(self.work / ".built-version", wanted + "\n")
+        print(f"progress 1 Ready in {human_seconds(time.time() - started)}", flush=True)
+        return 0
+
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
@@ -1180,19 +1418,28 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--headless", action="store_true", help="run the pipeline in this terminal")
     parser.add_argument("--iso", help="ISO path (headless)")
     parser.add_argument("--check", action="store_true", help="print the current status as JSON and exit")
+    parser.add_argument("--data", help="folder for the extracted game, build, saves and logs")
+    parser.add_argument("--game", help="the player's disc image; the same as --iso")
+    parser.add_argument("--prepare", action="store_true", help="windowless build for RecompLauncher")
+    parser.add_argument("--play", action="store_true", help="start the built game")
     return parser
 
 
 def main(argv: Optional[list[str]] = None) -> int:
     args = build_parser().parse_args(argv)
     root = Path(__file__).resolve().parent
-    app = Recompiler(root)
+    data = args.data or os.environ.get("RECOMPLAUNCHER_DATA") or None
+    app = Recompiler(root, Path(data) if data else None)
 
+    if args.prepare:
+        return app.prepare(args.game or args.iso)
+    if args.play:
+        return app.play()
     if args.check:
         print(json.dumps(app.status(), indent=2))
         return 0
     if args.headless:
-        return app.run_headless(args.iso)
+        return app.run_headless(args.iso or args.game)
 
     try:
         from native_gui import run

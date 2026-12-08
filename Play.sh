@@ -11,10 +11,13 @@
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-BIN="$HERE/work/build/Release/hulk"
-GAME="$HERE/work/game"
-USER_ROOT="${HULK_USER_ROOT:-$HERE/work/user}"
-SHIM="$HERE/lib/libaudio_callback_pacing.so"
+# HULK_WORK is set when a launcher (or --data) keeps the game's files somewhere
+# else; without it everything stays under work/, as before.
+WORK="${HULK_WORK:-$HERE/work}"
+BIN="$WORK/build/Release/hulk"
+GAME="$WORK/game"
+USER_ROOT="${HULK_USER_ROOT:-$WORK/user}"
+SHIM="${HULK_SHIM:-$HERE/lib/libaudio_callback_pacing.so}"
 LOG="$USER_ROOT/logs/launch.log"
 
 die() {
@@ -43,7 +46,11 @@ fi
 # guest's stereo fold. This is the same paced path confirmed on the host.
 export HULK_AUDIO_PACE="${HULK_AUDIO_PACE:-1}"
 
-export LD_LIBRARY_PATH="$HERE/work/build/Release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export LD_LIBRARY_PATH="$WORK/build/Release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+
+if [[ -z "${HULK_CACHE_ROOT:-}" && -n "${HULK_WORK:-}" ]]; then
+  HULK_CACHE_ROOT="$WORK/cache"
+fi
 
 HULK_GAME="$GAME"
 HULK_APP_ROOT="$HERE"
