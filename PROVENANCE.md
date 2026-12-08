@@ -46,8 +46,16 @@ part of it.
   (Python standard library only). It refuses unsafe names, directory cycles
   and reads outside the image.
 - `Recompiler.py` is the extraction/codegen/build pipeline, the `--check`
-  status output and the `--headless` entry point. It pins the `Default.xex`
-  size and hash before generating or compiling anything.
+  status output, the `--headless` entry point and the two launcher entry
+  points (`--prepare` builds without a window and prints `progress` lines;
+  `--play` starts the built game). `--data DIR` / `RECOMPLAUNCHER_DATA` moves
+  everything it writes into one folder. It pins the `Default.xex` size and
+  hash before generating or compiling anything.
+- `recomplauncher.json` is the RecompLauncher manifest: one `game` input
+  checked by title ID (`534507F1`), a `prepare` step (`--prepare --game=…
+  --data=…`) whose done file is `{data}/build/Release/hulk`, `keeps_copy`
+  because the extracted tree is kept in `{data}/game`, and `start` as
+  `--play --data=…`. It is at the top of every release archive.
 - `native_gui.py` draws the GUI with tkinter, opens the native folder picker
   and polls the pipeline; the launch path is
   `Recompiler.sh` → `Recompiler.py` → `native_gui.py`.

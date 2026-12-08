@@ -5,7 +5,7 @@ Put `Incredible Hulk, The (USA) (En,Fr).iso` in `iso/`, leave it next to the
 folder, or press **Choose folder…** and pick the folder on this PC that holds
 it. Open the window, press **Recompile**, then **Play**. The folder ships **no
 game data and no saves**: the disc is the input, and everything extracted or
-built stays under `work/`.
+built stays under `work/` (or under the folder `--data` names).
 The GUI is a native window: it opens no browser, no web server and no port.
 
 This is the PC-side build tool. The game also runs on a Steam Deck — the
@@ -93,8 +93,8 @@ work/settings.json       the folder you chose in the window
 work/game/               115 extracted disc files + 27 UKENGLISH links (about 4.1 GiB)
 work/build/              ReXGlue generated sources/build tree and the native binary
 work/user/               saves, logs and shader cache
+work/user/logs/          launch.log and the game's own hulk_NNN.log
 work/logs/recompile.log  full build log
-work/logs/launch.log     the game's own log
 project/                 the small ReXGlue project (manifest, hooks, CMakeLists)
 sdk/                     ReXGlue 0.13.0 SDK
 toolchain/gcc13/         GCC 13 headers required by the SDK's ABI
@@ -106,6 +106,13 @@ directly; the 27 `data/xenon/UKENGLISH` entries are hard links to the shared
 files, so they take no extra space on a normal Linux filesystem. Deleting
 `work/game` only means the next Recompile extracts it again. Deleting
 `work/user` deletes saves.
+
+With `--data DIR` (what RecompLauncher passes), that whole tree moves under
+`DIR` and the release folder is left alone: `DIR/game`, `DIR/build`,
+`DIR/project` (a copy of `project/` with absolute paths), `DIR/user` (saves),
+`DIR/logs`, `DIR/cache` and `DIR/shim` (the audio shim), plus `settings.json`,
+`BUILD.json`, `source.json` and `.built-version` at the top. The launcher path
+writes nothing into the release folder at all.
 
 ## Requirements
 
@@ -126,6 +133,35 @@ files, so they take no extra space on a normal Linux filesystem. Deleting
 This tool builds and runs a **native Linux** binary. It is not a Windows or
 macOS recompiler. The GUI uses Tk, which ships with most Linux Pythons.
 
+## RecompLauncher
+
+`recomplauncher.json` lets RecompLauncher set this recomp up and start it: the
+player drops in their disc image, the launcher checks its title ID
+(`534507F1`), runs the build without a window, and Play starts the game. The
+file is at the top of every release archive, next to `Recompiler.sh`.
+
+- **Setup** runs `Recompiler.sh --prepare --game=<their .iso> --data=<the game's
+  data folder>`. It prints `progress` lines, extracts and verifies the disc,
+  generates the C++ and compiles the binary; nothing opens and nothing asks.
+  The build finishes by writing `{data}/build/Release/hulk`, which
+  `recomplauncher.json` names as its `done` file.
+- **Play** runs `Recompiler.sh --play --data=<the same folder>`, which starts
+  the built game with the same flags as the window's Play button.
+- **One data folder.** With `--data` (or `RECOMPLAUNCHER_DATA`) everything the
+tool writes goes there instead of `work/`: `game/`, `build/`, `project/` (the
+  build copy), `user/` (saves), `logs/`, `cache/` and the audio shim under
+  `shim/`. Nothing is written into the release folder, so an update can
+  replace it without losing the extraction, the build or the saves.
+- **It builds again after an update, not before.** The build writes
+  `{data}/.built-version` from the release's `BUILD-INFO.json` and a digest of
+  the files that shape the binary (the pipeline, the launch scripts, the
+  project sources); a new release changes that stamp, so the next setup
+  rebuilds, and a setup that finds it current prints `progress 1 Already built`
+  and stops.
+- **The disc stays usable.** The extraction is kept in `{data}/game`, which
+  `recomplauncher.json` lists as the setup's `game` folder (`keeps_copy`), so a
+  rebuild after an update does not ask for the ISO again.
+
 ## Command line
 
 The same pipeline is available without the window:
@@ -134,7 +170,17 @@ The same pipeline is available without the window:
 python3 Recompiler.py --headless
 python3 Recompiler.py --headless --iso "/path/to/the.iso"
 python3 Recompiler.py --check          # print status JSON and exit
+
+# the launcher's two entry points
+python3 Recompiler.py --prepare --game="/path/to/the.iso" --data="/path/to/data"
+python3 Recompiler.py --play --data="/path/to/data"
 ```
+
+`--game` is the same as `--iso`; `--prepare` builds without a window and prints
+`progress` lines; `--play` starts the built game (the same script and flags the
+window uses). `--data` (or `RECOMPLAUNCHER_DATA`) moves everything the tool
+writes into one folder, which is how RecompLauncher keeps the release folder
+free of game data.
 
 `Recompiler.sh` picks a Python that has tkinter for the window and falls back
 to the normal `python3` for `--headless`/`--check`.
@@ -191,7 +237,7 @@ menus. A controller is handled by SDL; it was not exercised on this port.
 
 Audio uses the 187.5 Hz callback-pacing shim in `lib/` and the stereo fold. If
 the mix is quiet, raise the **hulk** stream in the desktop mixer; the launcher
-does not force a gain. If it sounds robotic, check `work/logs/launch.log` and
+does not force a gain. If it sounds robotic, check `work/user/logs/launch.log` and
 the build log, and confirm `lib/libaudio_callback_pacing.so` was rebuilt (the
 Recompile finishes by rebuilding it).
 
@@ -233,7 +279,7 @@ scaling on 1280×800, and save/load. `VALIDATION.json` is the record.
 1. `bash Check.sh` — it names the missing file, tool, SDK piece or host
    library.
 2. Read `work/logs/recompile.log` (the GUI shows the tail) or
-   `work/logs/launch.log`.
+   `work/user/logs/launch.log`.
 3. **Wrong disc:** the error prints the expected `Default.xex` size and
    SHA-256. Only `Incredible Hulk, The (USA) (En,Fr)` (title `534507F1`, media
    `347A80F6`) is supported.
