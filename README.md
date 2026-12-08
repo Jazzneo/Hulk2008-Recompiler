@@ -12,6 +12,8 @@ This is the PC-side build tool. The game also runs on a Steam Deck — the
 owner's report — through a movable SteamOS package made from what this folder
 builds (see **Steam Deck**); that package is not part of this repository.
 
+<a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
+
 ## Get it
 
 ```bash
