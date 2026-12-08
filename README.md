@@ -8,9 +8,9 @@ game data and no saves**: the disc is the input, and everything extracted or
 built stays under `work/`.
 The GUI is a native window: it opens no browser, no web server and no port.
 
-This is the PC-side build tool. The game also runs on a Steam Deck, through a
-movable SteamOS package made from what this folder builds (see **Steam
-Deck**); that package is not part of this repository.
+This is the PC-side build tool. The game also runs on a Steam Deck — the
+owner's report — through a movable SteamOS package made from what this folder
+builds (see **Steam Deck**); that package is not part of this repository.
 
 ## Get it
 
@@ -146,10 +146,9 @@ bash Check.sh              # files, tools, SDK, GUI, host libraries
 bash Check.sh --assembly   # also prove no ISO/game data/saves are bundled
 ```
 
-A refresh of the tool files keeps `iso/` and `work/`; never delete those to
-update. `work/build` and `project/generated` are rebuilt from scratch each
-Recompile, so moving the whole folder is safe. If a move leaves stale files,
-the next Recompile removes them automatically.
+Moving the whole folder is safe, and stale files from a move are removed by
+the next Recompile; never delete `iso/` or `work/` to update (see **Updating
+this copy**).
 
 ### Updating this copy
 
@@ -177,6 +176,10 @@ Recompile uses the new ones. Press **Recompile** after an update, because
 sources have to be compiled (6–8 minutes on the build PC). A copy without git
 updates the same way: replace the tool files and keep `iso/` and `work/`.
 `git log --oneline` lists what changed.
+
+If you edited a tracked file yourself, `git pull` stops instead of overwriting
+it: commit that edit, or `git stash` before the pull and `git stash pop`
+after it.
 
 ## Playing
 
@@ -211,6 +214,10 @@ What the Deck package adds to that binary:
   and a modern libstdc++ that SteamOS does not ship;
 - the audio pacing shim, exported by its `Launch.sh`;
 - the extracted game data, and a writable `user/` for saves and shader cache.
+
+Its layout is `bin/hulk` (the binary above), `bin/ld-linux-x86-64.so.2` and the
+SDK modules, `runtime/lib/` (glibc, libstdc++ and libgcc_s), the shim under
+`fixes/`, `game/` and a writable `user/`.
 
 It is not published with this repository because it carries the game's own
 data, and the script that assembles it (`build-steam-deck.sh`) belongs to the
