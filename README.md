@@ -113,8 +113,8 @@ With `--data DIR` (what RecompLauncher passes), that whole tree moves under
 `DIR` and the release folder is left alone: `DIR/game`, `DIR/build`,
 `DIR/project` (a copy of `project/` with absolute paths), `DIR/user` (saves and
 the game's own logs), `DIR/logs` (the build log), `DIR/cache` and `DIR/shim`
-(the audio shim), plus `settings.json`, `BUILD.json`, `source.json` and
-`.built-version` at the top. The launcher step writes nothing into the release
+(the audio shim), plus `settings.json` (the window's remembered folder),
+`BUILD.json`, `source.json` and `.built-version` at the top. The launcher step writes nothing into the release
 folder itself; its scratch goes to the temporary folder the launcher creates
 under it and removes afterwards.
 
@@ -148,15 +148,17 @@ file is at the top of every release archive, next to `Recompiler.sh`.
   data folder>`. It prints `progress` lines, extracts and verifies the disc,
   generates the C++ and compiles the binary; nothing opens and nothing asks.
   The build finishes by writing `{data}/build/Release/hulk`, which
-  `recomplauncher.json` names as its `done` file.
+  `recomplauncher.json` lists among its `done` files. It needs Clang, CMake
+  and Ninja on this PC, as **Requirements** says; a machine without them
+  stops at the first progress line with that message.
 - **Play** runs `Recompiler.sh --play --data=<the same folder>`, which starts
   the built game with the same flags as the window's Play button.
 - **One data folder.** With `--data` (or `RECOMPLAUNCHER_DATA`) everything the
 tool writes goes there instead of `work/`: `game/`, `build/`, `project/` (the
   build copy), `user/` (saves and the game's logs), `logs/` (the build log),
-  `cache/` and the audio shim under `shim/`. Nothing is written into the
-  release folder, so an update can replace it without losing the extraction,
-  the build or the saves.
+  `cache/` and the audio shim under `shim/`. The game's data is not written
+  into the release folder, so an update can replace it without losing the
+  extraction, the build or the saves.
 - **It builds again after an update, not before.** The build writes
   `{data}/.built-version` from the release's `BUILD-INFO.json` and a digest of
   the files that shape the binary (the pipeline, the launch scripts, the

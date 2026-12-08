@@ -1,48 +1,64 @@
 {
-  "assembled_utc": "2026-12-07T16:13:09+00:00",
-  "package": "hulk2008 Recompiler",
-  "pc": {
-    "check": "passed (builder, --assembly)",
-    "iso_extraction": "not run by the builder script; see run",
-    "pipeline": "not run by the builder script; see run.recompile",
-    "launch": "not run by the builder script; see run.play",
-    "audio": "not heard by builder",
-    "gui": "passed: native Tk 9.0 window 1100x700; Choose folder opened the Tk directory chooser, selected 'Final Picker ISO' outside the tool, and the card showed the ISO plus the chosen folder; work/settings.json persisted it; the final full Recompile and Play used that chosen ISO; Recompile always scans fresh (the window keeps no cached ISO path); no listening TCP socket",
-    "chosen_folder": "passed: authoritative (a deliberately wrong-name 'Other Name.iso' in the chosen folder beat the exact-name ISO in iso/); an empty chosen folder and a missing saved folder fell back to iso/ with iso_source='iso'; after an ISO was added to the empty chosen folder while the window was open, Recompile selected it over the iso/ fallback (Stale Picker ISO/Other Name.iso); non-arbitrary explicit paths cannot override the chosen folder, arbitrary paths stay headless-only; the final build log's disc line is 'Final Picker ISO/Incredible Hulk, The (USA) (En,Fr).iso'",
-    "checked_utc": "2026-12-07T16:14:11+00:00"
+ "assembled_utc": "2026-12-07T16:13:09+00:00",
+ "package": "hulk2008 Recompiler",
+ "pc": {
+  "check": "passed (builder, --assembly)",
+  "iso_extraction": "not run by the builder script; see run",
+  "pipeline": "not run by the builder script; see run.recompile",
+  "launch": "not run by the builder script; see run.play",
+  "audio": "not heard by builder",
+  "gui": "passed: native Tk 9.0 window 1100x700; Choose folder opened the Tk directory chooser, selected 'Final Picker ISO' outside the tool, and the card showed the ISO plus the chosen folder; work/settings.json persisted it; the final full Recompile and Play used that chosen ISO; Recompile always scans fresh (the window keeps no cached ISO path); no listening TCP socket",
+  "chosen_folder": "passed: authoritative (a deliberately wrong-name 'Other Name.iso' in the chosen folder beat the exact-name ISO in iso/); an empty chosen folder and a missing saved folder fell back to iso/ with iso_source='iso'; after an ISO was added to the empty chosen folder while the window was open, Recompile selected it over the iso/ fallback (Stale Picker ISO/Other Name.iso); non-arbitrary explicit paths cannot override the chosen folder, arbitrary paths stay headless-only; the final build log's disc line is 'Final Picker ISO/Incredible Hulk, The (USA) (En,Fr).iso'",
+  "checked_utc": "2026-12-07T16:14:11+00:00"
+ },
+ "run": {
+  "performed_utc": "2026-12-07T16:03:24+00:00",
+  "where": "a copy of this assembled folder; the disc stayed in a separate folder outside the tool and was chosen in the native window",
+  "recompile": "passed: 6m 43s; 142 prepared files, 175 generated C++ sources, 17 runtime modules",
+  "binary": {
+   "bytes": 111110240,
+   "sha256": "524f3599f91110e3b42150eea82757afebaaaecbf99835c6fbc317dcd362d7e8"
   },
-  "run": {
-    "performed_utc": "2026-12-07T16:03:24+00:00",
-    "where": "a copy of this assembled folder; the disc stayed in a separate folder outside the tool and was chosen in the native window",
-    "recompile": "passed: 6m 43s; 142 prepared files, 175 generated C++ sources, 17 runtime modules",
-    "binary": {
-      "bytes": 111110240,
-      "sha256": "524f3599f91110e3b42150eea82757afebaaaecbf99835c6fbc317dcd362d7e8"
-    },
-    "play": "passed: the game opened its title screen at 1280x720",
-    "clone_build": {
-      "utc": "2026-12-07T23:53:26+00:00",
-      "where": "a fresh git clone of the published repository, built headless with --iso",
-      "seconds": 456,
-      "binary_bytes": 111110240,
-      "binary_sha256": "524f3599f91110e3b42150eea82757afebaaaecbf99835c6fbc317dcd362d7e8",
-      "note": "byte-identical to the binary the project's SteamDeck-Hulk package ships",
-      "evidence": "logs/recompiler-test/clone-BUILD.json and clone-recompile.log, kept by the developer outside this folder"
-    },
-    "evidence": "logs/recompiler-test/final-BUILD.json, final-recompile.log, final-chosen.png, final-ready.png and final-game.png, kept by the developer outside this folder"
+  "play": "passed: the game opened its title screen at 1280x720",
+  "clone_build": {
+   "utc": "2026-12-07T23:53:26+00:00",
+   "where": "a fresh git clone of the published repository, built headless with --iso",
+   "seconds": 456,
+   "binary_bytes": 111110240,
+   "binary_sha256": "524f3599f91110e3b42150eea82757afebaaaecbf99835c6fbc317dcd362d7e8",
+   "note": "byte-identical to the binary the project's SteamDeck-Hulk package ships",
+   "evidence": "logs/recompiler-test/clone-BUILD.json and clone-recompile.log, kept by the developer outside this folder"
   },
-  "deck": {
-    "performed": false,
-    "measured_here": false,
-    "owner_report": "2026-12-07: the owner reports the game running on their Steam Deck (SteamOS).",
-    "note": "A Deck run uses the project's movable SteamOS package built from this folder, not the builder itself; the package is not published because it carries the game data. Frame rate, thermals and battery, suspend/resume, audio through SteamOS PipeWire, Steam Input mapping, gamescope scaling at 1280x800 and save/load were not measured."
+  "evidence": "logs/recompiler-test/final-BUILD.json, final-recompile.log, final-chosen.png, final-ready.png and final-game.png, kept by the developer outside this folder"
+ },
+ "launcher": {
+  "performed_utc": "2026-12-08T01:31:00+00:00",
+  "where": "a data folder outside the package; the disc stayed in the project folder; --play ran under a virtual 1280x720 X display",
+  "prepare": "passed: 6m 53s, progress 0.00 -> 1.00 and only forward; 142 prepared files, 175 generated C++ sources, 17 runtime modules",
+  "binary": {
+   "bytes": 111110240,
+   "sha256": "524f3599f91110e3b42150eea82757afebaaaecbf99835c6fbc317dcd362d7e8"
   },
-  "not_verified": [
-    "a Recompile on another PC (only this PC's host was used)",
-    "saves and save-load",
-    "Steam Deck details: frame rate, thermals and battery, suspend/resume, audio through SteamOS PipeWire, Steam Input mapping, gamescope scaling at 1280x800",
-    "audio listening",
-    "controller input and fullscreen/scaling on this PC",
-    "gameplay beyond the title screen on this PC"
-  ]
+  "already_built": "passed: 0.11s, with the same copy and with no copy (keeps_copy)",
+  "wrong_input": "passed: a 1 MB random junk.iso printed 'wrong-input game cannot read the disc: no XDVDFS game partition found; this is not an Xbox 360 game image' and exited 1; the finished marker stayed, so the next run with the right disc printed Already built",
+  "update_stamp": "passed: BUILD-INFO.json's assembled_utc changed to 2031-05-05 and the setup still printed Already built; the marker is the title, the SDK archive hash, the header bytes and a digest of the pipeline sources",
+  "one_setup": "passed: a second --prepare on the same data folder printed 'error: another setup is already running in this data folder' and exited 1",
+  "play": "passed: started from the data folder; wrote user/logs/launch.log, user/logs/hulk_002.log and cache/shaders there, and created no logs/ or work/ in the package",
+  "checks": "passed: bash Check.sh and bash Check.sh --assembly (no game data, no saves, no bytecode)",
+  "not_tested": "the RecompLauncher application itself; the --prepare/--play contract was exercised directly"
+ },
+ "deck": {
+  "performed": false,
+  "measured_here": false,
+  "owner_report": "2026-12-07: the owner reports the game running on their Steam Deck (SteamOS).",
+  "note": "A Deck run uses the project's movable SteamOS package built from this folder, not the builder itself; the package is not published because it carries the game data. Frame rate, thermals and battery, suspend/resume, audio through SteamOS PipeWire, Steam Input mapping, gamescope scaling at 1280x800 and save/load were not measured."
+ },
+ "not_verified": [
+  "a Recompile on another PC (only this PC's host was used)",
+  "saves and save-load",
+  "Steam Deck details: frame rate, thermals and battery, suspend/resume, audio through SteamOS PipeWire, Steam Input mapping, gamescope scaling at 1280x800",
+  "audio listening",
+  "controller input and fullscreen/scaling on this PC",
+  "gameplay beyond the title screen on this PC"
+ ]
 }

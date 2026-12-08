@@ -7,7 +7,7 @@
     {
       "id": "game",
       "label": "Your disc image (.iso) of The Incredible Hulk (USA, En/Fr).",
-      "help": "Title 534507F1. Any dump of the USA disc works; it is read where it is and never copied or changed.",
+      "help": "Title 534507F1. Any dump of the USA disc works; it is read where it is and never copied or changed. Setting it up builds the game on this PC, so Clang, CMake and Ninja must be installed.",
       "formats": [{ "type": "file", "extensions": ["iso"] }],
       "check": { "ids": ["534507F1"] }
     }
