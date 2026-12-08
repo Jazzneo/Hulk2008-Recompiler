@@ -10,3 +10,6 @@ iso/*.iso
 # Editor/OS noise
 .DS_Store
 *.swp
+
+# Runtime output from the built game (its own log); never committed
+logs/

@@ -94,9 +94,9 @@ iso/                     optional place for your disc (not copied)
 work/settings.json       the folder you chose in the window
 work/game/               115 extracted disc files + 27 UKENGLISH links (about 4.1 GiB)
 work/build/              ReXGlue generated sources/build tree and the native binary
-work/user/               saves, logs and shader cache
-work/user/logs/          launch.log and the game's own hulk_NNN.log
+work/user/               saves, shader cache and logs/launch.log
 work/logs/recompile.log  full build log
+logs/hulk_NNN.log        the game's own log (not shipped; runtime output)
 project/                 the small ReXGlue project (manifest, hooks, CMakeLists)
 sdk/                     ReXGlue 0.13.0 SDK
 toolchain/gcc13/         GCC 13 headers required by the SDK's ABI
@@ -111,10 +111,11 @@ files, so they take no extra space on a normal Linux filesystem. Deleting
 
 With `--data DIR` (what RecompLauncher passes), that whole tree moves under
 `DIR` and the release folder is left alone: `DIR/game`, `DIR/build`,
-`DIR/project` (a copy of `project/` with absolute paths), `DIR/user` (saves),
-`DIR/logs`, `DIR/cache` and `DIR/shim` (the audio shim), plus `settings.json`,
-`BUILD.json`, `source.json` and `.built-version` at the top. The launcher path
-writes nothing into the release folder at all.
+`DIR/project` (a copy of `project/` with absolute paths), `DIR/user` (saves and
+the game's own logs), `DIR/logs` (the build log), `DIR/cache` and `DIR/shim`
+(the audio shim), plus `settings.json`, `BUILD.json`, `source.json` and
+`.built-version` at the top. The launcher path writes nothing into the release
+folder at all.
 
 ## Requirements
 
@@ -151,9 +152,10 @@ file is at the top of every release archive, next to `Recompiler.sh`.
   the built game with the same flags as the window's Play button.
 - **One data folder.** With `--data` (or `RECOMPLAUNCHER_DATA`) everything the
 tool writes goes there instead of `work/`: `game/`, `build/`, `project/` (the
-  build copy), `user/` (saves), `logs/`, `cache/` and the audio shim under
-  `shim/`. Nothing is written into the release folder, so an update can
-  replace it without losing the extraction, the build or the saves.
+  build copy), `user/` (saves and the game's logs), `logs/` (the build log),
+  `cache/` and the audio shim under `shim/`. Nothing is written into the
+  release folder, so an update can replace it without losing the extraction,
+  the build or the saves.
 - **It builds again after an update, not before.** The build writes
   `{data}/.built-version` from the release's `BUILD-INFO.json` and a digest of
   the files that shape the binary (the pipeline, the launch scripts, the

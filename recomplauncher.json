@@ -20,15 +20,19 @@
     "program": ["Recompiler.sh"],
     "args": ["--prepare", "--game={input:game}", "--data={data}"],
     "label": "Building the game from your disc",
-    "done": ["{data}/build/Release/hulk"],
+    "done": [
+      "{data}/build/Release/hulk",
+      "{data}/build/Release/librexkernel.so",
+      "{data}/game/default.xex"
+    ],
     "keeps_copy": true
   },
   "saves": ["{data}/user"],
   "folders": {
     "game": [{ "path": "{data}/game" }],
-    "logs": [{ "path": "{data}/logs" }]
+    "logs": [{ "path": "{data}/user/logs" }, { "path": "{data}/logs" }]
   },
   "actions": [
-    { "id": "logs", "label": "Open Logs", "help": "The build log and the game's own logs, for a bug report.", "open": "logs" }
+    { "id": "logs", "label": "Open Logs", "help": "The game's own logs and the build log, for a bug report.", "open": "logs" }
   ]
 }

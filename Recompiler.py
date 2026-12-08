@@ -95,6 +95,10 @@ class JobFailed(Exception):
     """A pipeline step failed; the message is safe to show in the GUI."""
 
 
+class WrongInput(Exception):
+    """The player's file is not the copy this build can use."""
+
+
 @dataclass(frozen=True)
 class Disc:
     path: Path
@@ -201,8 +205,9 @@ class Recompiler:
         self._play_started: Optional[float] = None
         self._cache: dict[str, tuple[float, dict]] = {}
         self.progress_sink: Optional[Callable[[float, str], None]] = None
-        self._progress_value = 0.0
-        self._progress_text = ""
+        self._stage_fraction = 0.0
+        self._last_progress = -1.0
+        self._last_progress_text = ""
         self._progress_band = (0.0, 1.0)
 
     # -- environment ---------------------------------------------------------
@@ -559,8 +564,9 @@ class Recompiler:
             self.detail = detail
             self.progress = None
         self._progress_band = STAGE_BANDS.get(stage, (0.0, 1.0))
+        self._stage_fraction = 0.0
         self._log(f"==> {stage}" + (f" — {detail}" if detail else ""))
-        self._emit_progress(self._progress_value, stage)
+        self._emit_progress(stage)
 
     def _set_progress(self, value: Optional[float], label: str) -> None:
         with self._lock:
@@ -568,30 +574,32 @@ class Recompiler:
                 self.progress = None
             else:
                 self.progress = {"value": max(0.0, min(1.0, value)), "label": label}
-        if value is not None:
-            self._emit_progress(value, label)
+        if value is None:
+            return
+        self._stage_fraction = max(0.0, min(1.0, float(value)))
+        self._emit_progress(label)
 
-    def _emit_progress(self, value: float, text: str) -> None:
+    def _emit_progress(self, text: str) -> None:
         """One `progress <0-1> <text>` line, the way RecompLauncher reads it.
 
-        Each stage reports its own fraction; this maps it into that stage's
-        slice of the whole build, so the bar only ever moves forward.
+        A stage reports how far it is through its own work; this maps that
+        fraction into the stage's slice of the whole build, so the bar only
+        moves forward.
         """
         sink = self.progress_sink
         if sink is None:
             return
         low, high = self._progress_band
-        fraction = max(0.0, min(1.0, float(value)))
-        sink(low + (high - low) * fraction, " ".join(str(text).split()))
+        sink(low + (high - low) * self._stage_fraction, " ".join(str(text).split()))
 
     def _prepare_progress(self, value: float, text: str) -> None:
         text = " ".join(str(text).split())
         if not text:
             return
-        if abs(value - self._progress_value) < 0.01 and text == self._progress_text:
+        if abs(value - self._last_progress) < 0.005 and text == self._last_progress_text:
             return
-        self._progress_value = value
-        self._progress_text = text
+        self._last_progress = value
+        self._last_progress_text = text
         print(f"progress {value:.2f} {text}", flush=True)
 
     # -- job plumbing --------------------------------------------------------
@@ -1079,7 +1087,8 @@ class Recompiler:
         match = re.search(r"\[(\d+)/(\d+)\]", line)
         if match:
             done, total = int(match.group(1)), int(match.group(2))
-            if total:
+            # CMake's own one- or two-step helper targets are not build steps.
+            if total >= 10:
                 self._set_progress(done / total, f"{done} / {total} build steps")
 
     def _finish(self, disc: Optional[Disc] = None) -> None:
@@ -1264,23 +1273,27 @@ class Recompiler:
     def _play_env(self) -> dict[str, str]:
         """Play.sh reads these, so the game starts from this build and data folder."""
         env = os.environ.copy()
-        env["HULK_WORK"] = str(self.work)
-        env["HULK_SHIM"] = str(self.shim_dir / "libaudio_callback_pacing.so")
         if self.data is not None:
+            # Without --data Play.sh keeps its work/ defaults, exactly as before.
+            env["HULK_WORK"] = str(self.work)
+            env["HULK_SHIM"] = str(self.shim_dir / "libaudio_callback_pacing.so")
             env["HULK_CACHE_ROOT"] = str(self.work / "cache")
         return env
 
+    def _launch_problem(self) -> Optional[str]:
+        if self.running:
+            return "a recompile is still running"
+        if not self.game_status(force=True)["verified"]:
+            return "the extracted game data is missing; set the game up again"
+        if not (self.build / "Release" / "hulk").is_file():
+            return "the game is not built yet; run the setup first"
+        if not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
+            return "no graphical session (DISPLAY/WAYLAND_DISPLAY is not set)"
+        return None
+
     def play(self, foreground: bool = True) -> int:
         """Start the built game; in the foreground this process becomes it."""
-        error: Optional[str] = None
-        if self.running:
-            error = "a recompile is still running"
-        elif not self.game_status(force=True)["verified"]:
-            error = "the extracted game data is missing; set the game up again"
-        elif not (self.build / "Release" / "hulk").is_file():
-            error = "the game is not built yet; run the setup first"
-        elif not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
-            error = "no graphical session (DISPLAY/WAYLAND_DISPLAY is not set)"
+        error = self._launch_problem()
         if error is not None:
             print(f"error: {error}", file=sys.stderr)
             return 2
@@ -1339,6 +1352,42 @@ class Recompiler:
         except OSError:
             return None
 
+    def _prepare_disc(self, requested_game: Optional[str]) -> Optional[Disc]:
+        """The copy to build from, or None when the kept copy is enough."""
+        if not requested_game:
+            if self.game_status(force=True)["verified"]:
+                return None
+            raise WrongInput("Choose your Xbox 360 disc image (.iso) again.")
+        path = Path(requested_game).expanduser()
+        try:
+            info = path.stat()
+        except OSError as exc:
+            raise WrongInput(f"That file is not there: {path}") from exc
+        if not stat.S_ISREG(info.st_mode):
+            raise WrongInput(f"That is not a file: {path}")
+        return Disc(path=path.resolve(), bytes=info.st_size, mtime_ns=info.st_mtime_ns)
+
+    def _build_is_current(self, disc: Optional[Disc]) -> bool:
+        """True when this build came from this release and this copy."""
+        if not (self.build / "Release" / "hulk").is_file():
+            return False
+        if self.built_version() != self.release_version():
+            return False
+        if not self.game_status(force=True)["verified"]:
+            return False
+        return disc is None or self._source_matches(disc)
+
+    def _forget_build(self) -> None:
+        """Drop the finished marker before anything is written, so a cut-short
+        build never looks finished, and clear a cancelled run's leftovers."""
+        try:
+            (self.work / ".built-version").unlink()
+        except OSError:
+            pass
+        leftover = self.work / "game.tmp"
+        if leftover.exists():
+            shutil.rmtree(leftover, ignore_errors=True)
+
     def prepare(self, requested_game: Optional[str]) -> int:
         """Windowless build for RecompLauncher: progress lines, 0 when ready."""
         for stream in (sys.stdout, sys.stderr):
@@ -1348,35 +1397,15 @@ class Recompiler:
                 pass
         self.progress_sink = self._prepare_progress
         wanted = self.release_version()
-        binary = self.build / "Release" / "hulk"
-        if binary.is_file() and self.built_version() == wanted:
+        try:
+            disc = self._prepare_disc(requested_game)
+        except WrongInput as exc:
+            print(f"wrong-input game {exc}", flush=True)
+            return 2
+        if self._build_is_current(disc):
             print("progress 1 Already built", flush=True)
             return 0
-
-        marker = self.work / ".built-version"
-        try:
-            marker.unlink()
-        except OSError:
-            pass
-        leftover = self.work / "game.tmp"
-        if leftover.exists():
-            shutil.rmtree(leftover, ignore_errors=True)
-
-        disc: Optional[Disc] = None
-        if requested_game:
-            path = Path(requested_game).expanduser()
-            try:
-                info = path.stat()
-            except OSError:
-                print(f"wrong-input game That file is not there: {path}", flush=True)
-                return 2
-            if not stat.S_ISREG(info.st_mode):
-                print(f"wrong-input game That is not a file: {path}", flush=True)
-                return 2
-            disc = Disc(path=path.resolve(), bytes=info.st_size, mtime_ns=info.st_mtime_ns)
-        elif not self.game_status(force=True)["verified"]:
-            print("wrong-input game Choose your Xbox 360 disc image (.iso) again.", flush=True)
-            return 2
+        self._forget_build()
 
         try:
             self._open_job_log()
@@ -1406,7 +1435,11 @@ class Recompiler:
             return 1
         finally:
             self._close_job_log()
-        self._write_atomic(self.work / ".built-version", wanted + "\n")
+        try:
+            self._write_atomic(self.work / ".built-version", wanted + "\n")
+        except OSError as exc:
+            print(f"error: cannot record the finished build: {exc}", flush=True)
+            return 1
         print(f"progress 1 Ready in {human_seconds(time.time() - started)}", flush=True)
         return 0
 

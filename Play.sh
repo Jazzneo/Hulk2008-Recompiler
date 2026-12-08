@@ -51,6 +51,11 @@ export LD_LIBRARY_PATH="$WORK/build/Release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
 if [[ -z "${HULK_CACHE_ROOT:-}" && -n "${HULK_WORK:-}" ]]; then
   HULK_CACHE_ROOT="$WORK/cache"
 fi
+# In launcher mode the game's own logs belong in the data folder; without it
+# the runtime keeps its log folder next to the package, as before.
+if [[ -n "${HULK_WORK:-}" ]]; then
+  HULK_LOG_ROOT="$USER_ROOT/logs"
+fi
 
 HULK_GAME="$GAME"
 HULK_APP_ROOT="$HERE"
