@@ -24,6 +24,9 @@ The first tagged release, and the first with RecompLauncher support.
   leaves the previous build usable.
 - `Check.sh` validates the launcher manifest, and `VALIDATION.json` records
   the measured launcher run.
+- Open-source licensing: the tool's own code is MIT (`LICENSE`), every bundled
+  library's text is under `licenses/`, and `THIRD-PARTY-NOTICES.md` maps each
+  component to its license.
 
 ### Changed
 

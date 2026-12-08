@@ -9,6 +9,17 @@ game data or the built game.
 The folder is the assembled package; the small builder that produces it is not
 part of it.
 
+## Licenses
+
+- The tool's own code, listed under **Code in this folder**, is MIT-licensed;
+  see `LICENSE`.
+- ReXGlue 0.13.0 and everything bundled in `sdk/` keep their own licenses;
+  `THIRD-PARTY-NOTICES.md` maps each component to its text under `licenses/`.
+- The GCC 13 headers under `toolchain/gcc13/` are GPL-3.0-or-later with the
+  GCC Runtime Library Exception (`licenses/gcc/`).
+- The game, its disc and the data extracted from it are not covered by any of
+  these licenses.
+
 ## Game revision
 
 - Disc: `Incredible Hulk, The (USA) (En,Fr).iso`

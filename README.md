@@ -305,6 +305,15 @@ scaling on 1280×800, and save/load. `VALIDATION.json` is the record.
    space-free link for `LD_PRELOAD` and for the GCC 13 include paths; this is
    deliberate, not a workaround to remove.
 
+## License
+
+The tool's own code is MIT-licensed: see `LICENSE`. The bundled ReXGlue 0.13.0
+SDK is GPL-2.0-or-later and the GCC 13 headers are GPL-3.0-or-later with the
+GCC Runtime Library Exception; every bundled library's text is under
+`licenses/`, and `THIRD-PARTY-NOTICES.md` maps each component to its file. The
+game, its ISO and the data extracted from it are the owner's and are not
+licensed by this repository.
+
 ## Provenance and limits
 
 The game, its ISO and the extracted data are the owner's; they are not
@@ -313,8 +322,8 @@ included and must not be redistributed. ReXGlue 0.13.0 and its licenses are in
 versions and the pinned input. `VALIDATION.json` keeps what was tested on the
 build PC separate from what was not.
 
-The scripts and the window are a personal build tool for your own disc; this
-repository grants no rights to the game. The bundled ReXGlue binaries are
+The scripts and the window are MIT-licensed (see `LICENSE`) and are a personal
+build tool for your own disc; this repository grants no rights to the game. The bundled ReXGlue binaries are
 GPL-2.0-or-later, their notices travel in `sdk/` and `licenses/sdk/`, and
 their corresponding source is the public
 <https://github.com/rexglue/rexglue-sdk> repository at the 0.13.0 release tag.

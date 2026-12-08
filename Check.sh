@@ -48,6 +48,8 @@ required=(
   BUILD-INFO.json
   VALIDATION.json
   recomplauncher.json
+  LICENSE
+  THIRD-PARTY-NOTICES.md
   lib/launch-args.sh
   lib/audio_callback_dispatch_shim.cpp
   lib/libaudio_callback_pacing.so
@@ -165,6 +167,26 @@ PY
 else
   bad "python3 is missing; cannot parse the metadata"
 fi
+
+echo
+echo "== licenses =="
+if [[ -f "$HERE/LICENSE" ]] && grep -q '^MIT License' "$HERE/LICENSE"; then
+  ok "LICENSE is the MIT license"
+else
+  bad "LICENSE is missing or is not the MIT license"
+fi
+if [[ -f "$HERE/THIRD-PARTY-NOTICES.md" ]] && grep -q 'GPL-2.0-or-later' "$HERE/THIRD-PARTY-NOTICES.md"; then
+  ok "third-party notices name the bundled licenses"
+else
+  bad "THIRD-PARTY-NOTICES.md is missing or incomplete"
+fi
+for license_dir in licenses/sdk licenses/gcc; do
+  if [[ -d "$HERE/$license_dir" ]]; then
+    ok "$license_dir is shipped"
+  else
+    bad "$license_dir is missing"
+  fi
+done
 
 echo
 echo "== RecompLauncher file =="
