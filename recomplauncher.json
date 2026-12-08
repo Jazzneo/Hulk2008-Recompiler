@@ -16,6 +16,148 @@
     "program": ["Recompiler.sh"],
     "args": ["--play", "--data={data}"]
   },
+  "config": [
+    {
+      "id": "main",
+      "format": "json",
+      "file": [{ "path": "{data}/settings.json" }],
+      "new": {
+        "graphics/fullscreen": "false",
+        "graphics/fullscreen_exclusive": "false",
+        "graphics/monitor": "0",
+        "graphics/resolution": "1280x720",
+        "graphics/aspect_ratio": "stretch",
+        "graphics/vsync": "true",
+        "graphics/frame_limit": "0",
+        "graphics/resolution_scale": "1"
+      }
+    }
+  ],
+  "settings": [
+    {
+      "id": "window_mode",
+      "label": "Window mode",
+      "group": "Graphics",
+      "help": "How the game fills the screen. Windowed uses the resolution below as the window size; borderless fills the desktop; exclusive switches the display mode. On Wayland, exclusive may fall back to borderless.",
+      "choices": [
+        {
+          "label": "Windowed",
+          "set": {
+            "graphics/fullscreen": "false",
+            "graphics/fullscreen_exclusive": "false"
+          }
+        },
+        {
+          "label": "Borderless fullscreen",
+          "set": {
+            "graphics/fullscreen": "true",
+            "graphics/fullscreen_exclusive": "false"
+          }
+        },
+        {
+          "label": "Exclusive fullscreen",
+          "set": {
+            "graphics/fullscreen": "true",
+            "graphics/fullscreen_exclusive": "true"
+          }
+        }
+      ],
+      "defaults": {
+        "graphics/fullscreen": "false",
+        "graphics/fullscreen_exclusive": "false"
+      }
+    },
+    {
+      "id": "resolution",
+      "label": "Resolution",
+      "group": "Graphics",
+      "help": "The window or fullscreen size and the swapchain; the 1280×720 title output is scaled to fit. Exclusive fullscreen also asks the display for the selected mode. Larger modes are scaled rather than adding new art.",
+      "choices": [
+        { "label": "1280 × 720 (native)", "set": { "graphics/resolution": "1280x720" } },
+        { "label": "1366 × 768", "set": { "graphics/resolution": "1366x768" } },
+        { "label": "1600 × 900", "set": { "graphics/resolution": "1600x900" } },
+        { "label": "1920 × 1080", "set": { "graphics/resolution": "1920x1080" } },
+        { "label": "2560 × 1440", "set": { "graphics/resolution": "2560x1440" } },
+        { "label": "3840 × 2160", "set": { "graphics/resolution": "3840x2160" } }
+      ],
+      "defaults": { "graphics/resolution": "1280x720" }
+    },
+    {
+      "id": "monitor",
+      "label": "Monitor",
+      "group": "Graphics",
+      "help": "The display to use. 0 is the default; 1–16 picks another.",
+      "slider": {
+        "key": "graphics/monitor",
+        "min": 0,
+        "max": 16,
+        "step": 1,
+        "format": "%d"
+      },
+      "defaults": { "graphics/monitor": "0" }
+    },
+    {
+      "id": "aspect",
+      "label": "Window aspect",
+      "group": "Graphics",
+      "help": "The shape of a windowed game. Stretch fills the window; the others letterbox or pillarbox.",
+      "choices": [
+        { "label": "Stretch (recommended)", "set": { "graphics/aspect_ratio": "stretch" } },
+        { "label": "16:9", "set": { "graphics/aspect_ratio": "16:9" } },
+        { "label": "16:10", "set": { "graphics/aspect_ratio": "16:10" } },
+        { "label": "4:3", "set": { "graphics/aspect_ratio": "4:3" } },
+        { "label": "5:4", "set": { "graphics/aspect_ratio": "5:4" } },
+        { "label": "3:2", "set": { "graphics/aspect_ratio": "3:2" } },
+        { "label": "21:9", "set": { "graphics/aspect_ratio": "21:9" } },
+        { "label": "32:9", "set": { "graphics/aspect_ratio": "32:9" } }
+      ],
+      "defaults": { "graphics/aspect_ratio": "stretch" },
+      "when": { "graphics/fullscreen": "false" }
+    },
+    {
+      "id": "vsync",
+      "label": "VSync",
+      "group": "Graphics",
+      "help": "Waits for the display between frames; off can reduce latency but may tear.",
+      "choices": [
+        { "label": "On", "set": { "graphics/vsync": "true" } },
+        { "label": "Off", "set": { "graphics/vsync": "false" } }
+      ],
+      "defaults": { "graphics/vsync": "true" }
+    },
+    {
+      "id": "fps_cap",
+      "label": "FPS cap",
+      "group": "Graphics",
+      "help": "The highest frame rate. Unlimited is 0; 60 is the common choice for a 60 Hz screen.",
+      "choices": [
+        { "label": "Unlimited", "set": { "graphics/frame_limit": "0" } },
+        { "label": "30", "set": { "graphics/frame_limit": "30" } },
+        { "label": "60", "set": { "graphics/frame_limit": "60" } },
+        { "label": "120", "set": { "graphics/frame_limit": "120" } },
+        { "label": "144", "set": { "graphics/frame_limit": "144" } },
+        { "label": "240", "set": { "graphics/frame_limit": "240" } }
+      ],
+      "defaults": { "graphics/frame_limit": "0" }
+    },
+    {
+      "id": "render_scale",
+      "label": "Render scale",
+      "group": "Graphics",
+      "help": "More GPU draw resolution for a sharper picture; costs performance. 1× is native.",
+      "choices": [
+        { "label": "1× (native)", "set": { "graphics/resolution_scale": "1" } },
+        { "label": "2×", "set": { "graphics/resolution_scale": "2" } },
+        { "label": "3×", "set": { "graphics/resolution_scale": "3" } },
+        { "label": "4×", "set": { "graphics/resolution_scale": "4" } },
+        { "label": "5×", "set": { "graphics/resolution_scale": "5" } },
+        { "label": "6×", "set": { "graphics/resolution_scale": "6" } },
+        { "label": "7×", "set": { "graphics/resolution_scale": "7" } },
+        { "label": "8×", "set": { "graphics/resolution_scale": "8" } }
+      ],
+      "defaults": { "graphics/resolution_scale": "1" }
+    }
+  ],
   "prepare": {
     "program": ["Recompiler.sh"],
     "args": ["--prepare", "--game={input:game}", "--data={data}"],
